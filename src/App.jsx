@@ -93,16 +93,9 @@ export default function App() {
       </a>
 
       <header className="nav">
-        <a
-          className="nav__logo"
-          href="#rooms"
-          aria-label="SVNTS home"
-          onClick={(e) => {
-            // back to the full studio view: Rooms, with no room card open
-            setSelected(null)
-            openView('rooms')(e)
-          }}
-        >
+        {/* a real page load of the site's start page: the studio loads again from
+            the floor-plan loading screen and opens on Rooms with no card open */}
+        <a className="nav__logo" href={import.meta.env.BASE_URL} aria-label="SVNTS home">
           <img src={`${import.meta.env.BASE_URL}brand/logo-dark.svg`} alt="SVNTS" width="436" height="115" />
         </a>
         <nav aria-label="Main">
