@@ -1,0 +1,27 @@
+{
+  "name": "svnts-portfolio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "GITHUB_PAGES=true vite build && touch dist/.nojekyll && cd dist && git init -q -b gh-pages && git add -A && git -c user.name=\"$(cd .. && git config user.name)\" -c user.email=\"$(cd .. && git config user.email)\" commit -q -m deploy && git push -f \"$(cd .. && git remote get-url origin)\" gh-pages && rm -rf .git"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "lucide-react": "^1.89.0",
+    "postprocessing": "^6.39.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2"
+  }
+}
