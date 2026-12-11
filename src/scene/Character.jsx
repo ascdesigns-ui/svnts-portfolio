@@ -50,10 +50,11 @@ export const SEATS = {
   pm: { x: 0, z: 0.55, turn: 0, thinks: [SquareKanban, CalendarCheck, ListChecks] },
   designer: { x: -1.6, z: -0.8, turn: 0.3, thinks: [PenTool, Palette, MousePointer2] }, // monitor a little to its left
   services: [
-    // SVNTS on the long sofa, facing the client across the coffee table
+    // SVNTS on the long sofa, facing into the room
     { x: -2.45, z: -0.2, y: 0.46, turn: -Math.PI / 2, thinks: [Handshake, FileText, Rocket] },
-    // the client, a person, in the single sofa opposite (back against the sofa)
-    { x: -0.12, z: -0.2, y: 0.44, turn: Math.PI / 2, thinks: [Lightbulb, Target, MessageCircleQuestion], person: true, phase: 1.7 },
+    // the client, a person, in the single sofa at the end of the table
+    // (sat back in it, facing the way the sofa faces)
+    { x: -1.31, z: 1.38, y: 0.44, turn: -0.35, thinks: [Lightbulb, Target, MessageCircleQuestion], person: true, phase: 1.7 },
   ],
 }
 

@@ -93,7 +93,16 @@ export default function App() {
       </a>
 
       <header className="nav">
-        <a className="nav__logo" href="/" aria-label="SVNTS home">
+        <a
+          className="nav__logo"
+          href="#rooms"
+          aria-label="SVNTS home"
+          onClick={(e) => {
+            // back to the full studio view: Rooms, with no room card open
+            setSelected(null)
+            openView('rooms')(e)
+          }}
+        >
           <img src={`${import.meta.env.BASE_URL}brand/logo-dark.svg`} alt="SVNTS" width="436" height="115" />
         </a>
         <nav aria-label="Main">

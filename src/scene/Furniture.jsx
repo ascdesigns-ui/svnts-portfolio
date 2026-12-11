@@ -232,8 +232,8 @@ function Services() {
           <meshStandardMaterial color={SCENE.paper} roughness={0.5} />
         </mesh>
       </group>
-      {/* single sofa across the coffee table from the long one, for the client */}
-      <Sofa x={-0.15} z={-0.2} r={-Math.PI / 2} w={1.05} />
+      {/* single sofa at the end of the table, turned a little toward the TV */}
+      <Sofa x={-1.3} z={1.35} r={Math.PI - 0.35} w={1.05} />
       <TV x={2.95} z={-0.2} r={-Math.PI / 2} />
       <LogoMat x={0.55} z={0.2} radius={1.55} />
     </>
