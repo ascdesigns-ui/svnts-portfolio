@@ -65,6 +65,8 @@ export function useMarkGeometry({ bodyDepth = BODY_DEPTH, glyphDepth = GLYPH_DEP
 
 const flat = (color) => new THREE.MeshBasicMaterial({ color, transparent: true, toneMapped: false })
 
+const NAV_H = 72 // matches --nav-h in styles.css
+
 export function LogoMark({ show, still }) {
   const geo = useMarkGeometry()
   const markH = geo?.height || 168
@@ -95,20 +97,34 @@ export function LogoMark({ show, still }) {
     a.visible = k.current > 0.01
     if (!a.visible) return
 
-    // pin to the screen centre
-    camera.getWorldDirection(dir)
-    a.position.copy(camera.position).addScaledVector(dir, DIST)
-    a.quaternion.copy(camera.quaternion)
-
     // size in pixels → world units at this distance
     const wide = size.width >= 1024
-    const px = wide ? Math.min(300, size.height * 0.34) : Math.min(170, size.width * 0.42)
+    let px = wide ? Math.min(300, size.height * 0.34) : Math.min(170, size.width * 0.42)
+    let drop = 0 // pixels below the screen centre
+    let strength = 1
+    if (!wide) {
+      // On narrow screens the mark opens in the free space above the title,
+      // then drifts to the centre and steps back as the text scrolls over it.
+      const text = document.querySelector('.about__col--left')
+      const top = text ? text.getBoundingClientRect().top + window.scrollY : 0
+      const room = top - NAV_H
+      const roomy = room > 130
+      const gone = roomy ? Math.min(1, window.scrollY / (size.height * 0.4)) : 1
+      if (roomy) px = THREE.MathUtils.lerp(Math.min(px, room * 0.7), px, gone)
+      drop = (NAV_H + room / 2 - size.height / 2) * (1 - gone)
+      strength = THREE.MathUtils.lerp(1, 0.22, Math.min(1, gone * 3))
+    }
     const unitsPerPx = (2 * DIST * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / size.height
     const s = (px * unitsPerPx) / markH
     a.scale.setScalar(s * (0.85 + 0.15 * k.current))
 
-    // on narrow screens the text runs over the mark, so it steps back
-    const fade = (wide ? 1 : 0.28) * Math.min(1, k.current * 1.2)
+    // pin to the screen centre
+    camera.getWorldDirection(dir)
+    a.position.copy(camera.position).addScaledVector(dir, DIST)
+    a.quaternion.copy(camera.quaternion)
+    a.translateY(-drop * unitsPerPx)
+
+    const fade = strength * Math.min(1, k.current * 1.2)
     for (const m of Object.values(mats)) {
       m.opacity = fade
       m.depthWrite = fade > 0.99

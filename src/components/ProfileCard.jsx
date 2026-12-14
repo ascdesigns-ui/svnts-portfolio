@@ -15,10 +15,11 @@ export function ProfileCard({ room, onClose }) {
   useEffect(() => {
     if (!room) return
     cardRef.current?.focus({ preventScroll: true })
-    // On phones and tablets the card sits below the floor plan, so bring it into view.
+    // On phones and tablets the card sits below the floor plan: scroll the plan
+    // to the top, so the lit room stays in view with the card under it.
     if (window.matchMedia('(max-width: 1023px)').matches) {
       const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      cardRef.current?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' })
+      document.querySelector('.hero__scene')?.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' })
     }
     const onKey = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)

@@ -180,9 +180,10 @@ export default function App() {
                 <ProfileCard room={selectedRoom} onClose={closeCard} />
               </Suspense>
 
-              <p className="hero__hint" aria-hidden="true">
+              <p className={`hero__hint ${selected ? 'hero__hint--off' : ''}`} aria-hidden="true">
                 <MousePointerClick size={16} strokeWidth={1.75} />
-                Click a room to see details
+                <span className="hint-click">Click a room to see details</span>
+                <span className="hint-tap">Tap a room to see details</span>
               </p>
             </>
           )}
