@@ -83,7 +83,6 @@ export default function App() {
   const navLinks = [
     { href: '#rooms', label: 'Rooms', current: !about, onClick: openView('rooms') },
     { href: '#about', label: 'About', current: about, onClick: openView('about') },
-    { href: '#work', label: 'Work' },
   ]
 
   return (
@@ -171,7 +170,7 @@ export default function App() {
                       onBlur={() => setHovered(null)}
                       onClick={() => setSelected(selected === room.id ? null : room.id)}
                     >
-                      {room.role}, {room.person}
+                      {room.role}
                     </button>
                   </li>
                 ))}

@@ -3,7 +3,8 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { ROOM_W, ROOM_D } from '../data/rooms'
 import { SCENE } from './palette'
-import { Furniture, ScreenContext } from './Furniture'
+import { Furniture } from './Furniture'
+import { ScreenContext } from './ScreenContext'
 import { roundedBox } from './geometry'
 import { RoomLights } from './RoomLights'
 import { Character } from './Character'
@@ -72,8 +73,8 @@ export function Room({ room, index, hovered, selected, onHover, onSelect, still 
       }),
     []
   )
-  const screens = useMemo(() => ({ screen: screenMat, glow: screenGlow }), [screenMat, screenGlow])
   const screenLevel = useRef(0)
+  const screens = useMemo(() => ({ screen: screenMat, glow: screenGlow, level: screenLevel }), [screenMat, screenGlow])
   const screenColors = useMemo(() => ({ off: new THREE.Color(SCENE.screenOff), on: new THREE.Color(SCENE.screenOn) }), [])
   const floorMat = useRef()
   const light = useRef()

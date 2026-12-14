@@ -1,19 +1,14 @@
-import { Cloud, FileText, Hammer, Palette, PenTool, Phone, Rocket, StickyNote, Wrench } from 'lucide-react'
+import { Cloud, Palette, StickyNote, Wrench } from 'lucide-react'
 import { BRAND_PATHS } from '../data/brandIcons'
 
 // Icon for each tool on the profile cards. Brand logos come from Simple Icons
 // (CC0, see data/brandIcons.js), drawn in one color to suit the dark cards. AWS and Adobe have asked
 // Simple Icons not to ship their logos, and FigJam has none, so those use a
-// generic icon, as do the Services room's "How we work" steps.
+// generic icon.
 const GENERIC = {
   AWS: Cloud,
   FigJam: StickyNote,
   'Adobe CC': Palette,
-  'Discovery call': Phone,
-  Proposal: FileText,
-  Design: PenTool,
-  Build: Hammer,
-  'Launch & support': Rocket,
 }
 
 const SIZE = 14

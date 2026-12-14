@@ -1,6 +1,6 @@
 // The six rooms on the floor. Everything about a room lives here:
-// names, profile details for the room's card, icon and light color.
-// Everything under a person (name, location, skills, tools, links) is
+// job names, profile details for the room's card, icon and light color.
+// The intros, skills, tools and links are
 // placeholder until the real team details are in.
 //
 // Layout: two rows of three rooms, with a corridor running between them.
@@ -23,10 +23,7 @@ export const ROOMS = [
     id: 'senior-software-engineer',
     number: '01',
     role: 'Senior Software Engineer',
-    person: 'Team member 01',
-    blurb: 'Placeholder: architecture, code reviews and the systems everything else runs on.',
-    location: 'City, Country',
-    experience: '8+ years',
+    blurb: 'Architecture, code reviews and the systems everything else runs on.',
     skills: ['System design', 'Code review', 'Performance', 'Mentoring', 'API design'],
     tools: ['TypeScript', 'Go', 'PostgreSQL', 'Redis', 'GitHub Actions'],
     links: { email: 'member01@example.com', portfolio: '#' },
@@ -39,10 +36,7 @@ export const ROOMS = [
     id: 'full-stack-engineer-a',
     number: '02',
     role: 'Full Stack Software Engineer',
-    person: 'Team member 02',
-    blurb: 'Placeholder: from database schema to the last pixel of the interface.',
-    location: 'City, Country',
-    experience: '5 years',
+    blurb: 'From database schema to the last pixel of the interface.',
     skills: ['Frontend', 'Backend', 'Data modeling', 'Testing'],
     tools: ['React', 'Node.js', 'PostgreSQL', 'Prisma', 'Vitest'],
     links: { email: 'member02@example.com', portfolio: '#' },
@@ -55,10 +49,7 @@ export const ROOMS = [
     id: 'cloud-engineer',
     number: '03',
     role: 'Cloud Engineer',
-    person: 'Team member 03',
-    blurb: 'Placeholder: infrastructure, pipelines and keeping everything up at 3am.',
-    location: 'City, Country',
-    experience: '6 years',
+    blurb: 'Infrastructure, pipelines and keeping everything up at 3am.',
     skills: ['Infrastructure as code', 'CI/CD', 'Monitoring', 'Security', 'Cost control'],
     tools: ['AWS', 'Terraform', 'Docker', 'Kubernetes', 'Grafana'],
     links: { email: 'member03@example.com', portfolio: '#' },
@@ -71,10 +62,7 @@ export const ROOMS = [
     id: 'project-manager',
     number: '04',
     role: 'Project Manager',
-    person: 'Team member 04',
-    blurb: 'Placeholder: plans, priorities and getting the right thing shipped on time.',
-    location: 'City, Country',
-    experience: '7 years',
+    blurb: 'Plans, priorities and getting the right thing shipped on time.',
     skills: ['Planning', 'Roadmaps', 'Stakeholders', 'Agile delivery', 'Risk'],
     tools: ['Jira', 'Linear', 'Notion', 'Confluence', 'Figma'],
     links: { email: 'member04@example.com', portfolio: '#' },
@@ -87,15 +75,14 @@ export const ROOMS = [
     id: 'services',
     number: '05',
     role: 'Services Room',
-    person: 'Services',
-    blurb: 'Placeholder: where we sit down with clients, talk through the project and plan the work together.',
-    location: 'Client lounge',
-    // labels for the two lists on the card, since this room isn't one person's
-    labels: { skills: 'What we offer', tools: 'How we work' },
-    skills: ['Web apps', 'Cloud & DevOps', 'UI/UX design', 'Project delivery', 'Consulting'],
-    tools: ['Discovery call', 'Proposal', 'Design', 'Build', 'Launch & support'],
-    links: { email: 'hello@example.com', portfolio: '#' },
-    icon: 'Handshake',
+    // this room isn't one person's: it shows a card for each service instead
+    services: [
+      { name: 'Web apps', text: 'Web products designed, built and tested from database to interface.', icon: 'AppWindow' },
+      { name: 'Cloud & DevOps', text: 'Infrastructure, deployment pipelines and monitoring.', icon: 'Cloud' },
+      { name: 'UI/UX design', text: 'Research, user flows and interfaces people enjoy using.', icon: 'PenTool' },
+      { name: 'Project delivery', text: 'Clear plans and priorities, from first brief to launch.', icon: 'SquareKanban' },
+      { name: 'Consulting', text: 'Technical advice before you commit to a build.', icon: 'MessagesSquare' },
+    ],
     furniture: 'services',
     position: [col(1), 0, FRONT_Z],
     light: '#DDE3EC',
@@ -104,10 +91,7 @@ export const ROOMS = [
     id: 'ui-ux-designer',
     number: '06',
     role: 'UI/UX Designer',
-    person: 'Team member 06',
-    blurb: 'Placeholder: research, flows and interfaces people enjoy using.',
-    location: 'City, Country',
-    experience: '5 years',
+    blurb: 'Research, flows and interfaces people enjoy using.',
     skills: ['User research', 'Interaction design', 'Design systems', 'Prototyping', 'Accessibility'],
     tools: ['Figma', 'FigJam', 'Maze', 'Framer', 'Adobe CC'],
     links: { email: 'member06@example.com', portfolio: '#' },

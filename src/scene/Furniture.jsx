@@ -1,9 +1,12 @@
-import { createContext, useContext, useLayoutEffect, useMemo, useRef } from 'react'
+import { useContext, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { SCENE } from './palette'
 import { roundedBox } from './geometry'
 import { RoomPlants } from './RoomPlants'
+import { ScreenContext } from './ScreenContext'
+import { CodeScreen } from './CodeScreen'
+import { SlideScreen } from './SlideScreen'
 
 // Furniture is built from simple boxes so the whole floor stays light to load.
 // Local room coordinates: x in [-3.2, 3.2], z in [-2.2, 2.2].
@@ -42,10 +45,6 @@ function Chair({ x, z, r = 0 }) {
   )
 }
 
-// Each room hands its screens one shared material (see Room.jsx). The screens
-// are dark when the room is idle and light up teal on hover or selection.
-export const ScreenContext = createContext(null)
-
 // A lit screen also gets a soft teal halo just in front of it (seen only
 // from the front) and, on a desk, a spill of teal light on the desk top.
 function Screen({ p, s, radius = 0.035, spill }) {
@@ -72,12 +71,14 @@ function Screen({ p, s, radius = 0.035, spill }) {
   )
 }
 
-function Monitor({ x, y = 0.77, z, r = 0, w = 0.7 }) {
+// `code` puts scrolling code on the screen; each number is a different file.
+function Monitor({ x, y = 0.77, z, r = 0, w = 0.7, code, still }) {
   return (
     <group position={[x, y, z]} rotation={[0, r, 0]}>
       <B p={[0, 0.06, 0]} s={[0.08, 0.12, 0.08]} c={SCENE.frame} shadow={false} />
       <B p={[0, 0.36, 0]} s={[w, 0.42, 0.05]} c={SCENE.device} shadow={false} />
       <Screen p={[0, 0.36, 0.028]} s={[w - 0.06, 0.36, 0.005]} spill={{ y: 0.006, d: 0.75, floor: -0.7 }} />
+      {code !== undefined && <CodeScreen p={[0, 0.36, 0.034]} w={w - 0.08} h={0.34} seed={code} still={still} />}
     </group>
   )
 }
@@ -135,28 +136,28 @@ function Rack({ x, z, glow, seed = 0, still }) {
   )
 }
 
-function Senior() {
+function Senior({ still }) {
   return (
     <>
       <Desk x={-0.6} z={-1.6} w={2.6} />
       <Desk x={-2.3} z={-0.6} r={Math.PI / 2} w={1.4} />
-      <Monitor x={-1.3} z={-1.75} />
-      <Monitor x={-0.55} z={-1.8} w={0.8} />
-      <Monitor x={0.2} z={-1.75} />
+      <Monitor x={-1.3} z={-1.75} code={0} still={still} />
+      <Monitor x={-0.55} z={-1.8} w={0.8} code={1} still={still} />
+      <Monitor x={0.2} z={-1.75} code={2} still={still} />
       <Chair x={-0.6} z={-0.75} />
       <Bookshelf x={2.4} z={-1.9} />
     </>
   )
 }
 
-function FullStackA() {
+function FullStackA({ still }) {
   return (
     <>
       {/* two desks side by side, centred along the back wall with a gap between */}
       <Desk x={-1.1} z={-1.5} />
       <Desk x={1.1} z={-1.5} />
-      <Monitor x={-1.1} z={-1.65} />
-      <Monitor x={1.1} z={-1.65} />
+      <Monitor x={-1.1} z={-1.65} code={3} still={still} />
+      <Monitor x={1.1} z={-1.65} code={4} still={still} />
       <Chair x={-1.1} z={-0.7} />
       <Chair x={1.1} z={-0.7} />
       <WallBoard x={1.3} w={2.6} notes={[[-0.8, 1.3, SCENE.accentAlt], [-0.4, 1.0, SCENE.glass], [0.6, 1.25, SCENE.accent]]} />
@@ -174,8 +175,8 @@ function Cloud({ glow, still }) {
         <Rack key={`b${i}`} x={x} z={0} glow={glow} seed={i + 4} still={still} />
       ))}
       <Desk x={1.8} z={-1.4} w={1.8} />
-      <Monitor x={1.5} z={-1.55} />
-      <Monitor x={2.2} z={-1.55} w={0.5} />
+      <Monitor x={1.5} z={-1.55} code={5} still={still} />
+      <Monitor x={2.2} z={-1.55} w={0.5} code={6} still={still} />
       <Chair x={1.8} z={-0.6} />
     </>
   )
@@ -216,7 +217,7 @@ function PM() {
 // Room 05: a lounge where clients are met. Sofa and coffee table along a
 // side wall, a TV across from it, and a big round rug with the
 // SVNTS logo mark in the middle of the room.
-function Services() {
+function Services({ still }) {
   return (
     <>
       {/* sofa along the side wall, facing into the room */}
@@ -234,7 +235,7 @@ function Services() {
       </group>
       {/* single sofa at the end of the table, turned a little toward the TV */}
       <Sofa x={-1.3} z={1.35} r={Math.PI - 0.35} w={1.05} />
-      <TV x={2.95} z={-0.2} r={-Math.PI / 2} />
+      <TV x={2.95} z={-0.2} r={-Math.PI / 2} still={still} />
       <LogoMat x={0.55} z={0.2} radius={1.55} />
     </>
   )
@@ -265,7 +266,7 @@ function Sofa({ x, z, r = 0, w = 2.4 }) {
 
 // Wall TV on a low media console, facing the sofa. Its screen switches on
 // with the room's computer screens.
-function TV({ x, z, r = 0 }) {
+function TV({ x, z, r = 0, still }) {
   return (
     <group position={[x, 0, z]} rotation={[0, r, 0]}>
       {/* console */}
@@ -279,6 +280,7 @@ function TV({ x, z, r = 0 }) {
       <B p={[0, 0.6, -0.08]} s={[0.05, 0.2, 0.03]} c={SCENE.device} shadow={false} radius={0.01} />
       <B p={[0, 1.0, -0.08]} s={[1.45, 0.82, 0.05]} c={SCENE.device} rough={0.3} radius={0.015} />
       <Screen p={[0, 1.0, -0.053]} s={[1.37, 0.74, 0.005]} radius={0.002} spill={{ y: 0.075, d: 2.6 }} />
+      <SlideScreen p={[0, 1.0, -0.047]} w={1.34} h={0.724} still={still} />
     </group>
   )
 }
@@ -413,15 +415,15 @@ export function Furniture({ kind, glow, still, seed = 0 }) {
 function RoomFurniture({ kind, glow, still }) {
   switch (kind) {
     case 'senior':
-      return <Senior />
+      return <Senior still={still} />
     case 'fullstackA':
-      return <FullStackA />
+      return <FullStackA still={still} />
     case 'cloud':
       return <Cloud glow={glow} still={still} />
     case 'pm':
       return <PM />
     case 'services':
-      return <Services />
+      return <Services still={still} />
     case 'designer':
       return <Designer />
     default:

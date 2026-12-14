@@ -1,18 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { ToolIcon } from './ToolIcon'
-import { ArrowRight, BriefcaseBusiness, Cloud, Cpu, Globe, Handshake, Layers, Mail, MapPin, PenTool, SquareKanban, X } from 'lucide-react'
+import { ServiceCards } from './ServiceCards'
+import { Cloud, Cpu, Globe, Layers, Mail, PenTool, SquareKanban, X } from 'lucide-react'
 
-const ICONS = { Cpu, Layers, Cloud, SquareKanban, PenTool, Handshake }
-
-function initials(name) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-}
+const ICONS = { Cpu, Layers, Cloud, SquareKanban, PenTool }
 
 // The card for whoever works in the selected room. Only shown once a room
 // is picked; Escape or the close button dismisses it.
@@ -35,6 +26,7 @@ export function ProfileCard({ room, onClose }) {
   }, [room, onClose])
 
   if (!room) return null
+  if (room.services) return <ServiceCards room={room} cardRef={cardRef} onClose={onClose} />
   const Icon = ICONS[room.icon]
 
   return (
@@ -47,40 +39,21 @@ export function ProfileCard({ room, onClose }) {
     >
       <header className="profile__head">
         <div className="profile__avatar" aria-hidden="true">
-          {initials(room.person)}
-          <span className="profile__badge">
-            <Icon size={14} strokeWidth={2} />
-          </span>
+          <Icon size={24} strokeWidth={1.75} />
         </div>
-        <div className="profile__id">
-          <h2 id="profile-name" className="profile__name">
-            {room.person}
-          </h2>
-          <p className="profile__role">{room.role}</p>
-        </div>
+        <h2 id="profile-name" className="profile__name">
+          {room.role}
+        </h2>
         <button type="button" className="icon-btn profile__close" aria-label="Close profile" onClick={onClose}>
           <X size={16} strokeWidth={2} aria-hidden="true" />
         </button>
       </header>
 
-      <ul className="profile__meta">
-        <li>
-          <MapPin size={15} strokeWidth={1.75} aria-hidden="true" />
-          {room.location}
-        </li>
-        {room.experience && (
-          <li>
-            <BriefcaseBusiness size={15} strokeWidth={1.75} aria-hidden="true" />
-            {room.experience} experience
-          </li>
-        )}
-      </ul>
-
       <p className="profile__bio">{room.blurb}</p>
 
       <section className="profile__group" aria-labelledby="profile-skills">
         <h3 id="profile-skills" className="profile__label">
-          {room.labels?.skills ?? 'Skills'}
+          Skills
         </h3>
         <ul className="chips">
           {room.skills.map((s) => (
@@ -93,7 +66,7 @@ export function ProfileCard({ room, onClose }) {
 
       <section className="profile__group" aria-labelledby="profile-tools">
         <h3 id="profile-tools" className="profile__label">
-          {room.labels?.tools ?? 'Tools'}
+          Tools
         </h3>
         <ul className="chips">
           {room.tools.map((t) => (
@@ -106,16 +79,10 @@ export function ProfileCard({ room, onClose }) {
       </section>
 
       <footer className="profile__actions">
-        {/* only the Services room has a room to step into; people's cards just link out */}
-        {room.id === 'services' && (
-          <a className="btn btn--primary btn--sm" href={`#${room.id}`}>
-            Enter room <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
-          </a>
-        )}
-        <a className="icon-btn icon-btn--lg" href={`mailto:${room.links.email}`} aria-label={`Email ${room.person}`}>
+        <a className="icon-btn icon-btn--lg" href={`mailto:${room.links.email}`} aria-label={`Email: ${room.role}`}>
           <Mail size={17} strokeWidth={1.75} aria-hidden="true" />
         </a>
-        <a className="icon-btn icon-btn--lg" href={room.links.portfolio} aria-label={`${room.person}'s portfolio`}>
+        <a className="icon-btn icon-btn--lg" href={room.links.portfolio} aria-label={`Portfolio: ${room.role}`}>
           <Globe size={17} strokeWidth={1.75} aria-hidden="true" />
         </a>
       </footer>
