@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ToolIcon } from './ToolIcon'
 import { ServiceCards } from './ServiceCards'
-import { Cloud, Cpu, Globe, Layers, Mail, PenTool, SquareKanban, X } from 'lucide-react'
+import { ArrowUpRight, Cloud, Cpu, Layers, PenTool, SquareKanban, X } from 'lucide-react'
 
 const ICONS = { Cpu, Layers, Cloud, SquareKanban, PenTool }
 
@@ -79,14 +79,15 @@ export function ProfileCard({ room, onClose }) {
         </ul>
       </section>
 
-      <footer className="profile__actions">
-        <a className="icon-btn icon-btn--lg" href={`mailto:${room.links.email}`} aria-label={`Email: ${room.role}`}>
-          <Mail size={17} strokeWidth={1.75} aria-hidden="true" />
-        </a>
-        <a className="icon-btn icon-btn--lg" href={room.links.portfolio} aria-label={`Portfolio: ${room.role}`}>
-          <Globe size={17} strokeWidth={1.75} aria-hidden="true" />
-        </a>
-      </footer>
+      {room.portfolio && (
+        <footer className="profile__actions">
+          <a className="btn btn--primary" href={room.portfolio} target="_blank" rel="noopener noreferrer">
+            View portfolio
+            <ArrowUpRight size={18} strokeWidth={2} aria-hidden="true" />
+            <span className="visually-hidden">of the {room.role}, opens in a new tab</span>
+          </a>
+        </footer>
+      )}
     </article>
   )
 }

@@ -1,7 +1,7 @@
 // The six rooms on the floor. Everything about a room lives here:
 // job names, profile details for the room's card, icon and light color.
-// The intros, skills, tools and links are
-// placeholder until the real team details are in.
+// The intros, skills and tools are placeholder
+// until the real team details are in.
 //
 // Layout: two rows of three rooms, with a corridor running between them.
 //   back row  (z < 0): 01 02 03
@@ -20,13 +20,13 @@ const FRONT_Z = CORRIDOR / 2 + ROOM_D / 2 // 4
 
 export const ROOMS = [
   {
-    id: 'senior-software-engineer',
+    id: 'technical-lead',
     number: '01',
-    role: 'Senior Software Engineer',
+    role: 'Technical Lead',
     blurb: 'Architecture, code reviews and the systems everything else runs on.',
     skills: ['System design', 'Code review', 'Performance', 'Mentoring', 'API design'],
     tools: ['TypeScript', 'Go', 'PostgreSQL', 'Redis', 'GitHub Actions'],
-    links: { email: 'member01@example.com', portfolio: '#' },
+    portfolio: 'https://ascdesigns-ui.github.io/ronnel-suan/',
     icon: 'Cpu',
     furniture: 'senior',
     position: [col(0), 0, BACK_Z],
@@ -39,7 +39,7 @@ export const ROOMS = [
     blurb: 'From database schema to the last pixel of the interface.',
     skills: ['Frontend', 'Backend', 'Data modeling', 'Testing'],
     tools: ['React', 'Node.js', 'PostgreSQL', 'Prisma', 'Vitest'],
-    links: { email: 'member02@example.com', portfolio: '#' },
+    portfolio: 'https://kurtduane.dev/',
     icon: 'Layers',
     furniture: 'fullstackA',
     position: [col(1), 0, BACK_Z],
@@ -52,7 +52,7 @@ export const ROOMS = [
     blurb: 'Infrastructure, pipelines and keeping everything up at 3am.',
     skills: ['Infrastructure as code', 'CI/CD', 'Monitoring', 'Security', 'Cost control'],
     tools: ['AWS', 'Terraform', 'Docker', 'Kubernetes', 'Grafana'],
-    links: { email: 'member03@example.com', portfolio: '#' },
+    portfolio: 'https://ric.svnts.xyz/',
     icon: 'Cloud',
     furniture: 'cloud',
     position: [col(2), 0, BACK_Z],
@@ -65,7 +65,7 @@ export const ROOMS = [
     blurb: 'Plans, priorities and getting the right thing shipped on time.',
     skills: ['Planning', 'Roadmaps', 'Stakeholders', 'Agile delivery', 'Risk'],
     tools: ['Jira', 'Linear', 'Notion', 'Confluence', 'Figma'],
-    links: { email: 'member04@example.com', portfolio: '#' },
+    portfolio: null, // no site yet: the card leaves the button out
     icon: 'SquareKanban',
     furniture: 'pm',
     position: [col(0), 0, FRONT_Z],
@@ -94,7 +94,7 @@ export const ROOMS = [
     blurb: 'Research, flows and interfaces people enjoy using.',
     skills: ['User research', 'Interaction design', 'Design systems', 'Prototyping', 'Accessibility'],
     tools: ['Figma', 'FigJam', 'Maze', 'Framer', 'Adobe CC'],
-    links: { email: 'member06@example.com', portfolio: '#' },
+    portfolio: 'https://ascdesigns-ui.github.io/portfolio/#top',
     icon: 'PenTool',
     furniture: 'designer',
     position: [col(2), 0, FRONT_Z],
