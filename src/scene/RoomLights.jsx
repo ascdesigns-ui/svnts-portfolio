@@ -1,7 +1,8 @@
-import { useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { roundedBox } from './geometry'
+import { surface } from './materials'
 import { SCENE } from './palette'
 import { poolTexture } from './CorridorLights'
 
@@ -13,17 +14,17 @@ import { poolTexture } from './CorridorLights'
 // A fixture is made of three parts that all follow one level (0 = off, 1 = on):
 // - glowing parts (bulbs, diffusers, shades), using shared materials
 // - soft pools of light painted on the floor, desks or walls (textures, cheap)
-// - at most two real lights per room, so the frame rate holds
+// - at most two real lights per room, taken from a shared set (see Lamps.jsx)
 
 const WARM = SCENE.roomLight
+const GLOW_ON = new THREE.Color(WARM)
+const GLOW_OFF = new THREE.Color(SCENE.fixture)
 
-let sharedPool
 function useLightMaterials() {
   return useMemo(() => {
-    sharedPool ??= poolTexture()
     const pool = () =>
       new THREE.MeshBasicMaterial({
-        map: sharedPool,
+        map: poolTexture(),
         color: WARM,
         transparent: true,
         opacity: 0,
@@ -36,7 +37,7 @@ function useLightMaterials() {
       // fabric lamp shades: light up softly from inside
       shade: new THREE.MeshStandardMaterial({ color: SCENE.lampShade, emissive: WARM, emissiveIntensity: 0, roughness: 0.9, side: THREE.DoubleSide }),
       // housings, arms, cables
-      body: new THREE.MeshStandardMaterial({ color: SCENE.fixture, roughness: 0.45, metalness: 0.35 }),
+      body: surface(SCENE.fixture, 0.45, 0.35),
       floorPool: pool(),
       wallPool: pool(),
     }
@@ -314,33 +315,35 @@ const ROOMS = {
 
 const HOVER = 0.75
 
-export function RoomLights({ kind, hovered, selected, still }) {
-  const spec = ROOMS[kind]
+export function RoomLights({ room, facing, hovered, selected, still, lamps }) {
+  const spec = ROOMS[room.furniture]
   const M = useLightMaterials()
   const on = selected ? 1 : hovered ? HOVER : 0
   const level = useRef(still ? on : 0)
-  const lamps = useRef([])
+
+  // tell the shared lights where this room's lamps are (see Lamps.jsx)
+  const entry = useMemo(() => {
+    const [cx, , cz] = room.position
+    const turn = facing ? -1 : 1 // front rooms are turned half way round
+    const lights = (spec?.lights ?? []).map((l) => ({ ...l, world: [cx + l.p[0] * turn, l.p[1], cz + l.p[2] * turn] }))
+    return { level: 0, lights }
+  }, [room, facing, spec])
+  useLayoutEffect(() => {
+    lamps.set(room.id, entry)
+    return () => lamps.delete(room.id)
+  }, [lamps, room.id, entry])
 
   useFrame((_, dt) => {
     level.current = still ? on : THREE.MathUtils.damp(level.current, on, 9, dt)
     const k = level.current
     M.glow.emissiveIntensity = k * 2.4
-    M.glow.color.set(k > 0.02 ? WARM : SCENE.fixture)
+    M.glow.color.copy(k > 0.02 ? GLOW_ON : GLOW_OFF)
     M.shade.emissiveIntensity = k * 0.55
     M.floorPool.opacity = k * 0.15
     M.wallPool.opacity = k * 0.14
-    spec?.lights.forEach((l, i) => {
-      if (lamps.current[i]) lamps.current[i].intensity = k * l.i
-    })
+    M.floorPool.visible = M.wallPool.visible = k > 0.005 // nothing to draw when off
+    entry.level = k
   })
 
-  if (!spec) return null
-  return (
-    <>
-      {spec.render(M)}
-      {spec.lights.map((l, i) => (
-        <pointLight key={i} ref={(n) => (lamps.current[i] = n)} position={l.p} color={WARM} intensity={0} distance={l.d} decay={1.2} />
-      ))}
-    </>
-  )
+  return spec ? spec.render(M) : null
 }

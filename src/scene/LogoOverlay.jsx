@@ -1,4 +1,4 @@
-import { Canvas } from '@react-three/fiber'
+import { Canvas } from './Canvas'
 import { LogoMark } from './LogoMark'
 
 // The About page's 3D logomark, in its own transparent canvas layered above

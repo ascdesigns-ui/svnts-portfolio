@@ -1,8 +1,9 @@
 import { useContext, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { SCENE } from './palette'
 import { roundedBox } from './geometry'
+import { surface } from './materials'
 import { RoomPlants } from './RoomPlants'
 import { ScreenContext } from './ScreenContext'
 import { CodeScreen } from './CodeScreen'
@@ -12,16 +13,16 @@ import { SlideScreen } from './SlideScreen'
 // Local room coordinates: x in [-3.2, 3.2], z in [-2.2, 2.2].
 // The door is always at +z (the corridor side), so keep x≈0, z>1 clear.
 
-function B({ p, s, c, e, ei = 1, r = 0, rough = 0.7, shadow = true, radius = 0.035 }) {
+function B({ p, s, c, r = 0, rough = 0.7, shadow = true, radius = 0.035 }) {
   return (
-    <mesh position={p} rotation={[0, r, 0]} geometry={roundedBox(s, radius)} castShadow={shadow} receiveShadow>
-      <meshStandardMaterial
-        color={c}
-        roughness={rough}
-        emissive={e || '#000000'}
-        emissiveIntensity={e ? ei : 0}
-      />
-    </mesh>
+    <mesh
+      position={p}
+      rotation={[0, r, 0]}
+      geometry={roundedBox(s, radius)}
+      material={surface(c, rough)}
+      castShadow={shadow}
+      receiveShadow
+    />
   )
 }
 
@@ -293,6 +294,7 @@ const MAT_VIEWBOX = '-12 -12 81 138'
 
 function LogoMat({ x, z, radius }) {
   const ref = useRef()
+  const invalidate = useThree((s) => s.invalidate)
   const texture = useMemo(() => {
     const S = 1024
     const canvas = document.createElement('canvas')
@@ -331,12 +333,13 @@ function LogoMat({ x, z, radius }) {
         img.onload = () => {
           paint(img)
           URL.revokeObjectURL(url)
+          invalidate()
         }
         img.src = url
       })
       .catch(() => {})
     return tex
-  }, [])
+  }, [invalidate])
 
   // Keep the mark upright from the camera whichever way the room faces:
   // undo the room's 180° turn if it has one.

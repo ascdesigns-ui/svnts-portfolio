@@ -4,11 +4,20 @@ import { ArrowRight, Check, LoaderCircle, X } from 'lucide-react'
 const TOPICS = ['Web app', 'Cloud & DevOps', 'UI/UX design', 'Not sure yet']
 const EMPTY = { name: '', email: '', company: '', topics: [], message: '' }
 
-// Placeholder: there's no backend yet. Swap this for a real call
-// (Formspree, Resend, your own API) and keep the same promise shape.
+// Where messages go: a form service or API that accepts a JSON POST and allows
+// this site's origin. Set it in .env (see README). Without it every send fails,
+// so a visitor is never told a message arrived when it didn't.
+const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT
+
 async function sendMessage(data) {
-  await new Promise((r) => setTimeout(r, 900))
-  return data
+  if (!ENDPOINT) throw new Error('VITE_CONTACT_ENDPOINT is not set')
+  const res = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ ...data, topics: data.topics.join(', ') }),
+    signal: AbortSignal.timeout(15000),
+  })
+  if (!res.ok) throw new Error(`Contact form: ${res.status}`)
 }
 
 function validate(v) {
@@ -79,7 +88,8 @@ export function ContactModal({ open, onClose }) {
     try {
       await sendMessage(values)
       setStatus('sent')
-    } catch {
+    } catch (error) {
+      console.error(error)
       setStatus('failed')
     }
   }
@@ -197,7 +207,7 @@ export function ContactModal({ open, onClose }) {
 
             {status === 'failed' && (
               <p className="field__error" role="alert">
-                Your message didn&rsquo;t send. Check your connection and try again.
+                Your message didn&rsquo;t send. What you wrote is still here, so please try again later.
               </p>
             )}
 

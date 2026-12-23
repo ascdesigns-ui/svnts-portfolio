@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { surface } from './materials'
 import { PLANT_KINDS, plantGeometry, rng } from './plantGeometry'
 
 // Pot styles from the reference: pale concrete, or charcoal on a pale base.
@@ -17,7 +18,7 @@ const leafMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.55,
   side: THREE.DoubleSide,
 })
-const stemMaterial = new THREE.MeshStandardMaterial({ color: STEM, roughness: 0.8 })
+const stemMaterial = surface(STEM, 0.8)
 
 // How big each plant is relative to its pot, so tall plants get bigger pots.
 const POT_FOR = {
@@ -32,19 +33,16 @@ function Pot({ r, h, style }) {
   return (
     <group>
       {/* recessed base ring */}
-      <mesh position={[0, 0.025, 0]} castShadow receiveShadow>
+      <mesh position={[0, 0.025, 0]} material={surface(style.base, 0.7)} castShadow receiveShadow>
         <cylinderGeometry args={[r * 0.88, r * 0.88, 0.05, 48]} />
-        <meshStandardMaterial color={style.base} roughness={0.7} />
       </mesh>
       {/* body */}
-      <mesh position={[0, 0.05 + (h - 0.05) / 2, 0]} castShadow receiveShadow>
+      <mesh position={[0, 0.05 + (h - 0.05) / 2, 0]} material={surface(style.body, 0.9)} castShadow receiveShadow>
         <cylinderGeometry args={[r, r * 0.97, h - 0.05, 48]} />
-        <meshStandardMaterial color={style.body} roughness={0.9} />
       </mesh>
       {/* soil, just below the rim */}
-      <mesh position={[0, h + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, h + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} material={surface(SOIL, 1)}>
         <circleGeometry args={[r * 0.9, 40]} />
-        <meshStandardMaterial color={SOIL} roughness={1} />
       </mesh>
     </group>
   )

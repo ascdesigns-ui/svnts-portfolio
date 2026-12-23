@@ -6,9 +6,9 @@ import react from '@vitejs/plugin-react'
 // in parallel, and keeps them cached when only our own code changes.
 const VENDOR_GROUPS = [
   ['three', /node_modules[\\/]three[\\/]/],
-  ['r3f', /node_modules[\\/](@react-three[\\/]fiber|its-fine|zustand|suspend-react|react-use-measure)[\\/]/],
+  ['r3f', /node_modules[\\/](@react-three[\\/]fiber|its-fine|zustand|suspend-react|react-use-measure|use-sync-external-store)[\\/]/],
   ['postfx', /node_modules[\\/](postprocessing|n8ao|@react-three[\\/]postprocessing|maath)[\\/]/],
-  ['drei', /node_modules[\\/](@react-three[\\/]drei|three-stdlib|troika-|meshline|camera-controls)[\\/]/],
+  ['drei', /node_modules[\\/](@react-three[\\/]drei|@babel[\\/]runtime|three-stdlib|troika-|meshline|camera-controls)[\\/]/],
 ]
 
 // On GitHub Pages the site lives at /svnts-portfolio/, not the domain root.
