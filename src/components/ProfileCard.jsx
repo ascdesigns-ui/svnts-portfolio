@@ -57,7 +57,7 @@ export function ProfileCard({ room, onClose }) {
 
       <section className="profile__group" aria-labelledby="profile-skills">
         <h3 id="profile-skills" className="profile__label">
-          Skills
+          {room.name ? 'Skills' : 'What we decide here'}
         </h3>
         <ul className="chips">
           {room.skills.map((s) => (

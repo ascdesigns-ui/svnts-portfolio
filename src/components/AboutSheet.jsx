@@ -37,8 +37,8 @@ export function AboutSheet() {
         </div>
         <div className="about__col about__col--right">
           <p className="about__lede">
-            SVNTS is a product studio of five specialists: a technical lead, a full-stack engineer, a
-            cloud engineer, a project manager and a UI/UX designer.
+            SVNTS is a product studio of four specialists: a technical lead, a full-stack engineer, a
+            full-stack and cloud engineer, and a UI/UX designer.
           </p>
           <p className="about__lede about__lede--soft">
             We plan, design, build and run web products for companies that want one accountable team from start to

@@ -2,7 +2,7 @@
 // in the members' own jobs, not by SVNTS, and the page says so: keep it that way.
 const RONNEL = 'https://rsu.exe.svnts.xyz/'
 const ALYSSA = 'https://ascdesigns.svnts.xyz/#work'
-const RICARDO = { part: 'Planning and cloud', name: 'Ricardo De Guzman Jr.', url: 'https://ric.svnts.xyz/#work' }
+const RICARDO = { part: 'Planning, development and cloud', name: 'Ricardo De Guzman Jr.', url: 'https://ric.svnts.xyz/#work' }
 
 export const WORK = [
   {

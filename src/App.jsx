@@ -124,7 +124,7 @@ export default function App() {
           <div
             className={`hero__scene ${sceneReady ? 'is-ready' : ''}`}
             role="img"
-            aria-label="3D floor plan of the SVNTS studio: six rooms on either side of a corridor, five for the team and one for client meetings."
+            aria-label="3D floor plan of the SVNTS studio: six rooms on either side of a corridor, four for the team, one for planning and one for client meetings."
           >
             <SceneLoading done={sceneReady} />
             <Suspense fallback={null}>

@@ -50,10 +50,10 @@ export const ROOMS = [
     id: 'cloud-engineer',
     number: '03',
     name: 'Ricardo De Guzman Jr.',
-    role: 'Cloud Engineer',
-    blurb: 'Infrastructure, pipelines and keeping everything up at 3am.',
-    skills: ['Cloud migration', 'Infrastructure as code', 'CI/CD', 'Linux administration', 'Security patching'],
-    tools: ['AWS', 'Terraform', 'Docker', 'GitHub Actions', 'Proxmox'],
+    role: 'Full Stack and Cloud Engineer',
+    blurb: 'Builds features, hunts down bugs and keeps everything up at 3am.',
+    skills: ['Full-stack development', 'Debugging', 'Infrastructure as code', 'CI/CD', 'Linux administration'],
+    tools: ['AWS', 'Terraform', 'Docker', 'NestJS', 'SvelteKit'],
     portfolio: 'https://ric.svnts.xyz/',
     icon: 'Cloud',
     furniture: 'cloud',
@@ -61,14 +61,14 @@ export const ROOMS = [
     light: '#DDE3EC',
   },
   {
-    id: 'project-manager',
+    id: 'planning',
     number: '04',
-    name: null, // to be added, with their tools: the card shows the role until then
-    role: 'Project Manager',
-    blurb: 'Plans, priorities and getting the right thing shipped on time.',
-    skills: ['Planning', 'Roadmaps', 'Stakeholders', 'Agile delivery', 'Risk'],
+    name: null, // a shared room, not one person's: the card shows the room's name
+    role: 'Planning Room',
+    blurb: 'Where Ronnel and Ricardo plan each project: what to build, in which order, and how.',
+    skills: ['Scope', 'Architecture', 'Roadmaps', 'Priorities', 'Risk'],
     tools: [],
-    portfolio: null, // no site yet: the card leaves the button out
+    portfolio: null, // the card leaves the button out
     icon: 'SquareKanban',
     furniture: 'pm',
     position: [col(0), 0, FRONT_Z],
