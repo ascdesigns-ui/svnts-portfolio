@@ -14,10 +14,11 @@ npm run deploy   # build and publish to GitHub Pages (force-pushes the gh-pages 
 
 ## Contact form
 
-The form posts to `VITE_CONTACT_ENDPOINT` (`.env.production`): a small Cloudflare Worker in
-`workers/contact` that emails the message to the team and stores nothing. The inbox is a secret on the
-Worker, and `wrangler.jsonc` there shows how to deploy it or change the inbox. `npm run dev` has no
-endpoint, so test messages never reach the inbox.
+The form posts to a small Cloudflare Worker, `workers/contact`, which checks for spam with Turnstile,
+emails the message to the whole team and stores nothing. Mail sent to contact@svnts.xyz reaches the
+same people. The addresses are a secret on the Worker, and its two files explain how to change them.
+The public settings are in `.env.production`; `npm run dev` has none, so test messages never reach
+the team.
 
 ## Where things are
 

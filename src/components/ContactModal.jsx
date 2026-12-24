@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowRight, Check, LoaderCircle, X } from 'lucide-react'
+import { HumanCheck, SITE_KEY } from './HumanCheck'
 
 const TOPICS = ['Web app', 'Cloud & DevOps', 'UI/UX design', 'Not sure yet']
 const EMPTY = { name: '', email: '', company: '', topics: [], message: '' }
@@ -9,12 +10,12 @@ const EMPTY = { name: '', email: '', company: '', topics: [], message: '' }
 // so a visitor is never told a message arrived when it didn't.
 const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT
 
-async function sendMessage(data) {
+async function sendMessage(data, token) {
   if (!ENDPOINT) throw new Error('VITE_CONTACT_ENDPOINT is not set')
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ ...data, topics: data.topics.join(', ') }),
+    body: JSON.stringify({ ...data, topics: data.topics.join(', '), 'cf-turnstile-response': token }),
     signal: AbortSignal.timeout(15000),
   })
   if (!res.ok) throw new Error(`Contact form: ${res.status}`)
@@ -38,7 +39,9 @@ export function ContactModal({ open, onClose }) {
   const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
-  const [status, setStatus] = useState('idle') // idle | sending | sent | failed
+  const [status, setStatus] = useState('idle') // idle | unchecked | sending | sent | failed
+  const [token, setToken] = useState('') // from HumanCheck
+  const [tries, setTries] = useState(0)
 
   useEffect(() => {
     const d = ref.current
@@ -84,12 +87,14 @@ export function ContactModal({ open, onClose }) {
       ref.current?.querySelector(`#${CSS.escape(uid + first)}`)?.focus()
       return
     }
+    if (SITE_KEY && !token) return setStatus('unchecked')
     setStatus('sending')
     try {
-      await sendMessage(values)
+      await sendMessage(values, token)
       setStatus('sent')
     } catch (error) {
       console.error(error)
+      setTries((n) => n + 1)
       setStatus('failed')
     }
   }
@@ -205,6 +210,12 @@ export function ContactModal({ open, onClose }) {
               {err('message')}
             </div>
 
+            {open && SITE_KEY && <HumanCheck key={tries} onToken={setToken} />}
+            {status === 'unchecked' && (
+              <p className="field__error" role="alert">
+                The spam check isn&rsquo;t finished yet. Wait a moment, then send again.
+              </p>
+            )}
             {status === 'failed' && (
               <p className="field__error" role="alert">
                 Your message didn&rsquo;t send. What you wrote is still here, so please try again later.

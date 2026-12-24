@@ -1,15 +1,20 @@
 import { EmailMessage } from 'cloudflare:email'
 
-// Receives the contact forms and emails them to the team. Nothing is stored.
+// Receives the contact forms and emails them. Nothing is stored.
 // Answers fetch() with JSON, and a plain HTML form with a redirect back to it.
+// It is also the shared inbox: mail to contact@svnts.xyz goes to the whole team.
+//
+// Secrets: TEAM (addresses, comma separated), CONTACT_TO (Ric's own inbox) and
+// TURNSTILE_SECRET. Every address must be verified in Cloudflare Email Routing.
 
 const FROM = 'contact@svnts.xyz'
 
-// Only these sites may send. The name goes in the subject line.
+// Only these sites may send. The name goes in the subject line, and `to` is the
+// secret that holds the inboxes.
 const SITES = {
-  'https://svnts.xyz': 'SVNTS',
-  'https://ascdesigns-ui.github.io': 'SVNTS',
-  'https://ric.svnts.xyz': 'Ric portfolio',
+  'https://svnts.xyz': { name: 'SVNTS', to: 'TEAM' },
+  'https://ascdesigns-ui.github.io': { name: 'SVNTS', to: 'TEAM' },
+  'https://ric.svnts.xyz': { name: 'Ric portfolio', to: 'CONTACT_TO' },
 }
 
 const LIMITS = { name: 100, email: 200, company: 150, topics: 200, message: 5000 }
@@ -61,21 +66,48 @@ export function compose(site, v, to) {
   ].join('\r\n')
 }
 
+// Runs `send` for every inbox. One that isn't verified yet fails alone, so this
+// only throws when nobody got the message.
+async function toAll(list, send) {
+  const results = await Promise.allSettled(list.split(',').map((to) => send(to.trim())))
+  const failed = results.filter((r) => r.status === 'rejected')
+  if (failed.length) console.warn(`${failed.length} of ${results.length} inboxes failed:`, String(failed[0].reason))
+  if (failed.length === results.length) throw new Error('No inbox accepted the message')
+}
+
+// Asks Turnstile whether a person sent this, from the site it claims to be.
+async function isHuman(token, request, env) {
+  if (typeof token !== 'string' || !token) return false
+  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    body: new URLSearchParams({
+      secret: env.TURNSTILE_SECRET,
+      response: token,
+      remoteip: request.headers.get('CF-Connecting-IP') ?? '',
+    }),
+  })
+  const { success, hostname } = await res.json()
+  return success && hostname === new URL(request.headers.get('Origin')).hostname
+}
+
 async function handle(request, env, site) {
   if (request.method !== 'POST') return 405
   if (Number(request.headers.get('Content-Length')) > 20_000) return 413
   const { success } = await env.LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? '' })
   if (!success) return 429
+  let data
   let values
   try {
     const json = request.headers.get('Content-Type')?.includes('application/json')
-    values = clean(json ? await request.json() : Object.fromEntries(await request.formData()))
+    data = json ? await request.json() : Object.fromEntries(await request.formData())
+    values = clean(data)
   } catch {
     return 400
   }
   if (!values) return 400
   try {
-    await env.EMAIL.send(new EmailMessage(FROM, env.CONTACT_TO, compose(site, values, env.CONTACT_TO)))
+    if (!(await isHuman(data['cf-turnstile-response'], request, env))) return 403
+    await toAll(env[site.to], (to) => env.EMAIL.send(new EmailMessage(FROM, to, compose(site.name, values, to))))
     return 200
   } catch (error) {
     console.error('contact', error)
@@ -97,5 +129,9 @@ export default {
       return Response.redirect(`${origin}/#${status === 200 ? 'message-sent' : 'message-failed'}`, 303)
     }
     return Response.json({ ok: status === 200 }, { status, headers })
+  },
+
+  async email(message, env) {
+    await toAll(env.TEAM, (to) => message.forward(to))
   },
 }

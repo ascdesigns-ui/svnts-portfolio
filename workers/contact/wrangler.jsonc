@@ -1,7 +1,7 @@
 {
   // Deploy: npx wrangler deploy -c workers/contact/wrangler.jsonc
-  // The inbox is a secret: npx wrangler secret put CONTACT_TO -c workers/contact/wrangler.jsonc
-  // It must be a verified address in Cloudflare Email Routing.
+  // Secrets (see index.js): npx wrangler secret put TEAM -c workers/contact/wrangler.jsonc
+  // The Email Routing rule that sends contact@svnts.xyz here is set in the dashboard.
   "name": "contact",
   "main": "index.js",
   "compatibility_date": "2026-12-01",
