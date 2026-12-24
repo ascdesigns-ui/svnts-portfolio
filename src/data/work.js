@@ -2,6 +2,7 @@
 // in the members' own jobs, not by SVNTS, and the page says so: keep it that way.
 const RONNEL = 'https://rsu.exe.svnts.xyz/'
 const ALYSSA = 'https://ascdesigns.svnts.xyz/#work'
+const KURT = { part: 'Development', name: 'Kurt Duane Alagar', url: 'https://www.kurtduane.dev/#work' }
 const RICARDO = { part: 'Planning, development and cloud', name: 'Ricardo De Guzman Jr.', url: 'https://ric.svnts.xyz/#work' }
 
 export const WORK = [
@@ -20,6 +21,7 @@ export const WORK = [
     credits: [
       { part: 'Planning and engineering', name: 'Ronnel Suan', url: `${RONNEL}#ai-task` },
       RICARDO,
+      KURT,
       { part: 'Design', name: 'Alyssa Comia', url: ALYSSA },
     ],
   },
@@ -29,6 +31,7 @@ export const WORK = [
     credits: [
       { part: 'Planning and engineering', name: 'Ronnel Suan', url: `${RONNEL}#digi-job` },
       RICARDO,
+      KURT,
       { part: 'Design', name: 'Alyssa Comia', url: ALYSSA },
     ],
   },
