@@ -42,9 +42,12 @@ export function ProfileCard({ room, onClose }) {
         <div className="profile__avatar" aria-hidden="true">
           <Icon size={24} strokeWidth={1.75} />
         </div>
-        <h2 id="profile-name" className="profile__name">
-          {room.role}
-        </h2>
+        <div className="profile__who">
+          <h2 id="profile-name" className="profile__name">
+            {room.name ?? room.role}
+          </h2>
+          {room.name && <p className="profile__role">{room.role}</p>}
+        </div>
         <button type="button" className="icon-btn profile__close" aria-label="Close profile" onClick={onClose}>
           <X size={16} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -54,7 +57,7 @@ export function ProfileCard({ room, onClose }) {
 
       <section className="profile__group" aria-labelledby="profile-skills">
         <h3 id="profile-skills" className="profile__label">
-          Skills
+          {room.name ? 'Skills' : 'What we decide here'}
         </h3>
         <ul className="chips">
           {room.skills.map((s) => (
@@ -65,7 +68,7 @@ export function ProfileCard({ room, onClose }) {
         </ul>
       </section>
 
-      <section className="profile__group" aria-labelledby="profile-tools">
+      {room.tools.length > 0 && <section className="profile__group" aria-labelledby="profile-tools">
         <h3 id="profile-tools" className="profile__label">
           Tools
         </h3>
@@ -77,14 +80,14 @@ export function ProfileCard({ room, onClose }) {
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
 
       {room.portfolio && (
         <footer className="profile__actions">
           <a className="btn btn--primary" href={room.portfolio} target="_blank" rel="noopener noreferrer">
             View portfolio
             <ArrowUpRight size={18} strokeWidth={2} aria-hidden="true" />
-            <span className="visually-hidden">of the {room.role}, opens in a new tab</span>
+            <span className="visually-hidden">of {room.name}, opens in a new tab</span>
           </a>
         </footer>
       )}

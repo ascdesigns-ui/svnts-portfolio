@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { roundedBox } from './geometry'
+import { surface } from './materials'
 import { SCENE } from './palette'
 
 // Slim linear pendants hanging over the corridor. Each has a dark top and a
@@ -23,7 +24,9 @@ const POOL_D = 4.2 // across the corridor
 const FLOOR_Y = 0.045
 
 // A very soft glow with a smooth, bell-shaped falloff and no visible edge.
+let pool
 export function poolTexture() {
+  if (pool) return pool
   const size = 256
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
@@ -37,6 +40,7 @@ export function poolTexture() {
   ctx.fillRect(0, 0, size, size)
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
+  pool = tex
   return tex
 }
 
@@ -83,9 +87,7 @@ export function CorridorLights({ xs, still }) {
   return xs.map((x, i) => (
     <group key={x} position={[x, 0, 0]}>
       {/* dark top housing */}
-      <mesh position={[0, HANG + 0.065, 0]} geometry={roundedBox([LENGTH, 0.03, WIDTH], 0.012)} castShadow>
-        <meshStandardMaterial color={SCENE.fixture} roughness={0.45} metalness={0.3} />
-      </mesh>
+      <mesh position={[0, HANG + 0.065, 0]} geometry={roundedBox([LENGTH, 0.03, WIDTH], 0.012)} material={surface(SCENE.fixture, 0.45, 0.3)} castShadow />
       {/* glowing diffuser: visible from the side and from below */}
       <mesh
         position={[0, HANG + 0.025, 0]}
@@ -94,9 +96,8 @@ export function CorridorLights({ xs, still }) {
       />
       {/* two hanging cables */}
       {[-LENGTH * 0.38, LENGTH * 0.38].map((cx) => (
-        <mesh key={cx} position={[cx, HANG + 0.08 + CABLE / 2, 0]}>
+        <mesh key={cx} position={[cx, HANG + 0.08 + CABLE / 2, 0]} material={surface(SCENE.fixture, 0.6)}>
           <cylinderGeometry args={[0.006, 0.006, CABLE, 6]} />
-          <meshStandardMaterial color={SCENE.fixture} roughness={0.6} />
         </mesh>
       ))}
       {/* warm pool of light on the corridor floor */}

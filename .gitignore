@@ -1,6 +1,9 @@
 node_modules
 dist
+.wrangler
 .DS_Store
+.env
+.env.local
 
 # local tooling, not part of the site
 .claude/

@@ -6,18 +6,35 @@ import react from '@vitejs/plugin-react'
 // in parallel, and keeps them cached when only our own code changes.
 const VENDOR_GROUPS = [
   ['three', /node_modules[\\/]three[\\/]/],
-  ['r3f', /node_modules[\\/](@react-three[\\/]fiber|its-fine|zustand|suspend-react|react-use-measure)[\\/]/],
+  ['r3f', /node_modules[\\/](@react-three[\\/]fiber|its-fine|zustand|suspend-react|react-use-measure|use-sync-external-store)[\\/]/],
   ['postfx', /node_modules[\\/](postprocessing|n8ao|@react-three[\\/]postprocessing|maath)[\\/]/],
-  ['drei', /node_modules[\\/](@react-three[\\/]drei|three-stdlib|troika-|meshline|camera-controls)[\\/]/],
+  ['drei', /node_modules[\\/](@react-three[\\/]drei|@babel[\\/]runtime|three-stdlib|troika-|meshline|camera-controls)[\\/]/],
 ]
 
 // On GitHub Pages the site lives at /svnts-portfolio/, not the domain root.
 // `npm run deploy` sets GITHUB_PAGES; local dev and preview stay at /.
 const base = process.env.GITHUB_PAGES ? '/svnts-portfolio/' : '/'
 
+// Puts the stylesheet (6 kB) inside the page, so the headline can show without
+// waiting for a second request. Preloading the font or the 3D files was slower:
+// they compete with the text on a slow connection.
+const inlineCss = {
+  name: 'inline-css',
+  enforce: 'post',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html, { bundle }) =>
+      html.replace(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g, (link, href) => {
+        const file = bundle?.[href.slice(base.length)]
+        if (!file) return link
+        return `<style>${file.source.replaceAll('url(./', `url(${base}assets/`)}</style>`
+      }),
+  },
+}
+
 export default defineConfig({
   base,
-  plugins: [react()],
+  plugins: [react(), inlineCss],
   build: {
     rolldownOptions: {
       output: {

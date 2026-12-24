@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { SCENE } from './palette'
 import { ScreenContext } from './ScreenContext'
@@ -126,6 +126,7 @@ function drawDeck(canvas) {
 export function SlideScreen({ p, w, h, still }) {
   const { level } = useContext(ScreenContext)
   const time = useRef(0)
+  const invalidate = useThree((s) => s.invalidate)
 
   const material = useMemo(() => {
     const canvas = document.createElement('canvas')
@@ -150,6 +151,7 @@ export function SlideScreen({ p, w, h, still }) {
         if (!alive) return
         drawDeck(material.map.image)
         material.map.needsUpdate = true
+        invalidate()
       })
       .catch(() => {})
     return () => {
@@ -157,7 +159,7 @@ export function SlideScreen({ p, w, h, still }) {
       material.map.dispose()
       material.dispose()
     }
-  }, [material])
+  }, [material, invalidate])
 
   useFrame((_, dt) => {
     material.opacity = level.current * 0.92 // lets a little of the teal screen through

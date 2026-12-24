@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { WORK } from '../data/work'
 
-// Draft copy: review before launch.
 const WHY = ['One accountable team', 'Senior-led delivery', 'Built to last', 'Clear communication']
 
 const PROCESS = [
@@ -37,8 +37,8 @@ export function AboutSheet() {
         </div>
         <div className="about__col about__col--right">
           <p className="about__lede">
-            SVNTS is a product studio of five specialists: a technical lead, two full-stack engineers, a
-            cloud engineer, a project manager and a UI/UX designer.
+            SVNTS is a product studio of four specialists: a technical lead, a full-stack engineer, a
+            full-stack and cloud engineer, and a UI/UX designer.
           </p>
           <p className="about__lede about__lede--soft">
             We plan, design, build and run web products for companies that want one accountable team from start to
@@ -66,10 +66,37 @@ export function AboutSheet() {
         </ul>
       </section>
 
+      {/* ---- work ---- */}
+      <section className="about__section" aria-labelledby="work-title">
+        <h3 id="work-title" className="about__heading">
+          <span className="sheet__tag">A-03</span>
+          What our people have worked on
+          <span className="about__note">Products from our members&rsquo; own careers, before and outside SVNTS.</span>
+        </h3>
+        <ul className="process">
+          {WORK.map((w, i) => (
+            <li key={w.title} className={`process__step ${i % 2 ? 'is-right' : 'is-left'}`} style={{ '--row': i + 1 }}>
+              <div>
+                <h4 className="process__title">{w.title}</h4>
+                <p className="process__text">{w.text}</p>
+                <p className="process__text work__credits">
+                  {w.credits.map((c) => (
+                    <a key={c.part} href={c.url} target="_blank" rel="noopener noreferrer">
+                      {c.part}: {c.name}
+                      <span className="visually-hidden">, opens in a new tab</span>
+                    </a>
+                  ))}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {/* ---- process ---- */}
       <section className="about__section" aria-labelledby="process-title">
         <h3 id="process-title" className="about__heading">
-          <span className="sheet__tag">A-03</span>
+          <span className="sheet__tag">A-04</span>
           How a project runs
         </h3>
         <ol className="process">

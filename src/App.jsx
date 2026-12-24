@@ -124,7 +124,7 @@ export default function App() {
           <div
             className={`hero__scene ${sceneReady ? 'is-ready' : ''}`}
             role="img"
-            aria-label="3D floor plan of the SVNTS studio: six rooms on either side of a corridor, five for the team and one for client meetings."
+            aria-label="3D floor plan of the SVNTS studio: six rooms on either side of a corridor, four for the team, one for planning and one for client meetings."
           >
             <SceneLoading done={sceneReady} />
             <Suspense fallback={null}>
@@ -146,13 +146,26 @@ export default function App() {
           </div>
 
           <div className="hero__copy">
-            {/* Not shown on screen, but screen readers and search engines still need a page title. */}
-            <h1 id="hero-title" className="visually-hidden">
-              SVNTS, a product studio of five specialists
-            </h1>
+            {/* steps aside for the About text and an open room, but stays for screen readers */}
+            <div className={about || selected ? 'visually-hidden' : 'hero__intro'}>
+              <h1 id="hero-title" className="hero__title">
+                <span className="visually-hidden">SVNTS: </span>We design, build and run web products.
+              </h1>
+              {!about && !selected && (
+                <button type="button" className="btn btn--primary" aria-haspopup="dialog" onClick={() => setTalkOpen(true)}>
+                  Start a project
+                </button>
+              )}
+            </div>
             {!about && <StudioClock onTalk={() => setTalkOpen(true)} />}
           </div>
 
+          {/* the 3D logomark, fixed in the middle of the screen behind the text */}
+          {about && (
+            <Suspense fallback={null}>
+              <LogoOverlay still={still} />
+            </Suspense>
+          )}
           {about && <AboutSheet />}
 
           {!about && (
@@ -189,13 +202,6 @@ export default function App() {
           )}
         </section>
       </main>
-
-      {/* About: the 3D logomark, fixed in the middle of the screen above the page text */}
-      {about && (
-        <Suspense fallback={null}>
-          <LogoOverlay still={still} />
-        </Suspense>
-      )}
 
       <ContactModal open={talkOpen} onClose={() => setTalkOpen(false)} />
     </>

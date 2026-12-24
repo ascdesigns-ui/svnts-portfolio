@@ -1,14 +1,24 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowRight, Check, LoaderCircle, X } from 'lucide-react'
+import { HumanCheck, SITE_KEY } from './HumanCheck'
 
 const TOPICS = ['Web app', 'Cloud & DevOps', 'UI/UX design', 'Not sure yet']
 const EMPTY = { name: '', email: '', company: '', topics: [], message: '' }
 
-// Placeholder: there's no backend yet. Swap this for a real call
-// (Formspree, Resend, your own API) and keep the same promise shape.
-async function sendMessage(data) {
-  await new Promise((r) => setTimeout(r, 900))
-  return data
+// Where messages go: a form service or API that accepts a JSON POST and allows
+// this site's origin. Set it in .env (see README). Without it every send fails,
+// so a visitor is never told a message arrived when it didn't.
+const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT
+
+async function sendMessage(data, token) {
+  if (!ENDPOINT) throw new Error('VITE_CONTACT_ENDPOINT is not set')
+  const res = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ ...data, topics: data.topics.join(', '), 'cf-turnstile-response': token }),
+    signal: AbortSignal.timeout(15000),
+  })
+  if (!res.ok) throw new Error(`Contact form: ${res.status}`)
 }
 
 function validate(v) {
@@ -29,7 +39,9 @@ export function ContactModal({ open, onClose }) {
   const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
-  const [status, setStatus] = useState('idle') // idle | sending | sent | failed
+  const [status, setStatus] = useState('idle') // idle | unchecked | sending | sent | failed
+  const [token, setToken] = useState('') // from HumanCheck
+  const [tries, setTries] = useState(0)
 
   useEffect(() => {
     const d = ref.current
@@ -75,11 +87,14 @@ export function ContactModal({ open, onClose }) {
       ref.current?.querySelector(`#${CSS.escape(uid + first)}`)?.focus()
       return
     }
+    if (SITE_KEY && !token) return setStatus('unchecked')
     setStatus('sending')
     try {
-      await sendMessage(values)
+      await sendMessage(values, token)
       setStatus('sent')
-    } catch {
+    } catch (error) {
+      console.error(error)
+      setTries((n) => n + 1)
       setStatus('failed')
     }
   }
@@ -141,14 +156,14 @@ export function ContactModal({ open, onClose }) {
             <div className="contact__row">
               <div className="field">
                 <label htmlFor={uid + 'name'}>
-                  Name <span aria-hidden="true">*</span>
+                  Your name <span aria-hidden="true">*</span>
                 </label>
                 <input {...field('name')} type="text" autoComplete="name" required autoFocus />
                 {err('name')}
               </div>
               <div className="field">
                 <label htmlFor={uid + 'email'}>
-                  Email <span aria-hidden="true">*</span>
+                  Your email <span aria-hidden="true">*</span>
                 </label>
                 <input {...field('email')} type="email" autoComplete="email" inputMode="email" required />
                 {err('email')}
@@ -195,9 +210,15 @@ export function ContactModal({ open, onClose }) {
               {err('message')}
             </div>
 
+            {open && SITE_KEY && <HumanCheck key={tries} onToken={setToken} />}
+            {status === 'unchecked' && (
+              <p className="field__error" role="alert">
+                The spam check isn&rsquo;t finished yet. Wait a moment, then send again.
+              </p>
+            )}
             {status === 'failed' && (
               <p className="field__error" role="alert">
-                Your message didn&rsquo;t send. Check your connection and try again.
+                Your message didn&rsquo;t send. What you wrote is still here, so please try again later.
               </p>
             )}
 

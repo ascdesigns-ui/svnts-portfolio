@@ -4,12 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0f1218" />
-    <meta name="description" content="SVNTS is a product studio of five specialists in software engineering, cloud, project management and UI/UX design. Explore the studio floor plan to meet the team." />
+    <meta name="description" content="SVNTS is a product studio of four specialists in software engineering, cloud and UI/UX design. Explore the studio floor plan to meet the team." />
     <link rel="icon" type="image/svg+xml" href="/brand/logo-dark.svg" />
+    <link rel="canonical" href="https://svnts.xyz/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SVNTS · Product studio" />
+    <meta property="og:description" content="Four specialists in software engineering, cloud and UI/UX design." />
+    <meta property="og:url" content="https://svnts.xyz/" />
+    <meta property="og:image" content="https://svnts.xyz/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>SVNTS · Product studio</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the JavaScript has loaded, then React replaces it. Keep it the same as App.jsx. -->
+    <div id="root">
+      <header class="nav">
+        <a class="nav__logo" href="/" aria-label="SVNTS home"><img src="/brand/logo-dark.svg" alt="SVNTS" width="436" height="115" /></a>
+      </header>
+      <main class="hero" id="early">
+        <div class="hero__copy">
+          <div class="hero__intro">
+            <h1 class="hero__title">We design, build and run web products.</h1>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script>
+      // The About page has its own title, so don't flash this one there.
+      if (location.hash === '#about') document.getElementById('early').remove()
+    </script>
+    <noscript>SVNTS is a product studio. This site needs JavaScript to show the studio floor plan.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

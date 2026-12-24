@@ -1,16 +1,22 @@
-import { lazy, Suspense, useMemo, useRef } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import { ROOMS, ROOM_W, ROOM_D, CORRIDOR } from '../data/rooms'
 import { SCENE } from './palette'
+import { Canvas } from './Canvas'
 import { Room } from './Room'
 import { roundedBox } from './geometry'
 import { CorridorLights } from './CorridorLights'
 import { Blueprint } from './Blueprint'
+import { StaticBatch } from './StaticBatch'
+import { Lamps } from './Lamps'
+import { Pacer } from './Pacer'
 
 // Effects load after the building is drawn, so they don't delay it.
 const Effects = lazy(() => import('./Effects'))
+// Phones skip them: a third of the 3D download, for shading too fine to see there.
+const isPhone = window.matchMedia('(max-width: 767px)').matches
 
 const FLOOR_W = ROOM_W * 3 + 2 // 23
 const FLOOR_D = ROOM_D * 2 + CORRIDOR + 2 // 15
@@ -103,6 +109,7 @@ function CameraRig({ selectedRoom, about, still }) {
   const offsetRooms = useMemo(() => offset.clone(), [offset])
   const offsetAbout = useMemo(() => new THREE.Vector3(3, 24, 11).normalize(), [])
   const dir = useRef(offset.clone())
+  const desired = useMemo(() => new THREE.Vector3(), [])
 
   useFrame((_, dt) => {
     const wide = size.width >= 1024
@@ -137,7 +144,7 @@ function CameraRig({ selectedRoom, about, still }) {
     const want = about ? offsetAbout : offsetRooms
     if (still) dir.current.copy(want)
     else dir.current.lerp(want, 1 - Math.exp(-3 * dt)).normalize()
-    const desired = dir.current.clone().multiplyScalar(dist).add(target.current)
+    desired.copy(dir.current).multiplyScalar(dist).add(target.current)
     desired.x += px
     desired.y += py
     if (still) camera.position.copy(desired)
@@ -153,6 +160,7 @@ const LABEL_HEIGHT = 2.5
 function LabelTracker({ labels }) {
   const { camera, size } = useThree()
   const v = useMemo(() => new THREE.Vector3(), [])
+  const last = useRef([])
   useFrame(() => {
     ROOMS.forEach((room, i) => {
       const el = labels.current[i]
@@ -161,7 +169,11 @@ function LabelTracker({ labels }) {
       v.set(x, LABEL_HEIGHT, z).project(camera)
       const px = (v.x * 0.5 + 0.5) * size.width
       const py = (-v.y * 0.5 + 0.5) * size.height
-      el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%)`
+      const at = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%)`
+      const before = last.current[i]
+      if (before?.el === el && before.at === at) return // hasn't moved: leave the page alone
+      el.style.transform = at
+      last.current[i] = { el, at }
     })
   })
   return null
@@ -170,10 +182,12 @@ function LabelTracker({ labels }) {
 export default function Scene({ hovered, selected, onHover, onSelect, still, about = false, onReady }) {
   const selectedRoom = ROOMS.find((r) => r.id === selected)
   const labels = useRef([])
+  const [lamps] = useState(() => new Map()) // how lit each room is, see Lamps.jsx
   return (
     <>
     <Canvas
       shadows
+      frameloop="demand" // Pacer decides when to draw
       dpr={[1, 1.5]}
       camera={{ fov: 28, position: [20, 23, 25], near: 8, far: 160 }}
       gl={{ antialias: true, alpha: true }}
@@ -209,6 +223,7 @@ export default function Scene({ hovered, selected, onHover, onSelect, still, abo
 
       <Blueprint about={about} still={still} />
       <Building about={about} still={still}>
+      <StaticBatch>
       <Slab />
       {ROOMS.map((room, i) => (
         <Room
@@ -220,17 +235,21 @@ export default function Scene({ hovered, selected, onHover, onSelect, still, abo
           onHover={onHover}
           onSelect={onSelect}
           still={still}
+          lamps={lamps}
         />
       ))}
       <CorridorLights xs={CORRIDOR_LIGHTS} still={still} />
+      </StaticBatch>
+      <Lamps levels={lamps} />
       <Route room={selectedRoom} still={still} />
       </Building>
       <CameraRig selectedRoom={selectedRoom} about={about} still={still} />
       <LabelTracker labels={labels} />
+      <Pacer hovered={hovered} selected={selected} about={about} still={still} />
 
       {/* soft shading and the focus blur, see Effects.jsx */}
       <Suspense fallback={null}>
-        <Effects room={selectedRoom} still={still} />
+        {!isPhone && <Effects room={selectedRoom} still={still} />}
       </Suspense>
     </Canvas>
 

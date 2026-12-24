@@ -6,6 +6,8 @@ import { SCENE } from './palette'
 import { Furniture } from './Furniture'
 import { ScreenContext } from './ScreenContext'
 import { roundedBox } from './geometry'
+import { surface } from './materials'
+import { MOVES } from './StaticBatch'
 import { RoomLights } from './RoomLights'
 import { Character } from './Character'
 import { poolTexture } from './CorridorLights'
@@ -18,9 +20,7 @@ const DOOR = 1.8 // door gap on the corridor side
 // which outlines each room without needing a separate cap.
 function Wall({ p, s }) {
   return (
-    <mesh position={[p[0], p[1] + s[1] / 2, p[2]]} geometry={roundedBox(s, 0.09)} castShadow receiveShadow>
-      <meshStandardMaterial color={SCENE.wall} roughness={0.6} />
-    </mesh>
+    <mesh position={[p[0], p[1] + s[1] / 2, p[2]]} geometry={roundedBox(s, 0.09)} material={surface(SCENE.wall, 0.6)} castShadow receiveShadow />
   )
 }
 
@@ -42,10 +42,7 @@ function Trim({ material }) {
   )
 }
 
-let sharedGlow
-const glowTexture = () => (sharedGlow ??= poolTexture())
-
-export function Room({ room, index, hovered, selected, onHover, onSelect, still }) {
+export function Room({ room, index, hovered, selected, onHover, onSelect, still, lamps }) {
   const [cx, , cz] = room.position
   // Back-row rooms face +z toward the corridor; front-row rooms are turned
   // around so their door (local +z) also faces the corridor.
@@ -64,7 +61,7 @@ export function Room({ room, index, hovered, selected, onHover, onSelect, still 
   const screenGlow = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        map: glowTexture(),
+        map: poolTexture(),
         color: SCENE.screenOn,
         transparent: true,
         opacity: 0,
@@ -104,6 +101,7 @@ export function Room({ room, index, hovered, selected, onHover, onSelect, still 
     screenMat.emissiveIntensity = sk * 1.1
     screenMat.color.lerpColors(screenColors.off, screenColors.on, sk * 0.6)
     screenGlow.opacity = sk * 0.35
+    screenGlow.visible = screenGlow.opacity > 0.001
 
     if (floorMat.current) floorMat.current.emissiveIntensity = k * 0.06
     if (light.current) light.current.intensity = 0.6 + k * 3
@@ -131,14 +129,17 @@ export function Room({ room, index, hovered, selected, onHover, onSelect, still 
         <ScreenContext.Provider value={screens}>
           <Furniture kind={room.furniture} glow={glow} still={still} seed={index} />
         </ScreenContext.Provider>
-        <RoomLights kind={room.furniture} hovered={hovered} selected={selected} still={still} />
-        <Character kind={room.furniture} selected={selected} still={still} />
+        <RoomLights room={room} facing={facing} hovered={hovered} selected={selected} still={still} lamps={lamps} />
+        <group userData={MOVES}>
+          <Character kind={room.furniture} selected={selected} still={still} />
+        </group>
       </group>
 
       <pointLight ref={light} position={[0, 2.4, 0]} color={glow} intensity={0} distance={7} decay={1.6} />
 
       {/* invisible hit area covering the whole room */}
       <mesh
+        userData={MOVES}
         position={[0, H / 2, 0]}
         onPointerOver={(e) => {
           e.stopPropagation()
