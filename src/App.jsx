@@ -160,6 +160,12 @@ export default function App() {
             {!about && <StudioClock onTalk={() => setTalkOpen(true)} />}
           </div>
 
+          {/* the 3D logomark, fixed in the middle of the screen behind the text */}
+          {about && (
+            <Suspense fallback={null}>
+              <LogoOverlay still={still} />
+            </Suspense>
+          )}
           {about && <AboutSheet />}
 
           {!about && (
@@ -196,13 +202,6 @@ export default function App() {
           )}
         </section>
       </main>
-
-      {/* About: the 3D logomark, fixed in the middle of the screen above the page text */}
-      {about && (
-        <Suspense fallback={null}>
-          <LogoOverlay still={still} />
-        </Suspense>
-      )}
 
       <ContactModal open={talkOpen} onClose={() => setTalkOpen(false)} />
     </>

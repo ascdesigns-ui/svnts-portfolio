@@ -113,6 +113,14 @@ export function LogoMark({ show, still }) {
       if (roomy) px = THREE.MathUtils.lerp(Math.min(px, room * 0.7), px, gone)
       drop = (NAV_H + room / 2 - size.height / 2) * (1 - gone)
       strength = THREE.MathUtils.lerp(1, 0.22, Math.min(1, gone * 3))
+    } else {
+      // The big centred lines pass right over the mark: step back while they do.
+      const lines = document.querySelector('.why')?.getBoundingClientRect()
+      if (lines) {
+        const middle = size.height / 2
+        const gap = Math.max(lines.top - middle, middle - lines.bottom, 0) - px / 2
+        strength = THREE.MathUtils.lerp(0.14, 1, THREE.MathUtils.clamp(gap / 120, 0, 1))
+      }
     }
     const unitsPerPx = (2 * DIST * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / size.height
     const s = (px * unitsPerPx) / markH

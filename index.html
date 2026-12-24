@@ -18,7 +18,23 @@
     <title>SVNTS · Product studio</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the JavaScript has loaded, then React replaces it. Keep it the same as App.jsx. -->
+    <div id="root">
+      <header class="nav">
+        <a class="nav__logo" href="/" aria-label="SVNTS home"><img src="/brand/logo-dark.svg" alt="SVNTS" width="436" height="115" /></a>
+      </header>
+      <main class="hero" id="early">
+        <div class="hero__copy">
+          <div class="hero__intro">
+            <h1 class="hero__title">We design, build and run web products.</h1>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script>
+      // The About page has its own title, so don't flash this one there.
+      if (location.hash === '#about') document.getElementById('early').remove()
+    </script>
     <noscript>SVNTS is a product studio. This site needs JavaScript to show the studio floor plan.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>

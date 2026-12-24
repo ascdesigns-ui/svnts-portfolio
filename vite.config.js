@@ -15,9 +15,26 @@ const VENDOR_GROUPS = [
 // `npm run deploy` sets GITHUB_PAGES; local dev and preview stay at /.
 const base = process.env.GITHUB_PAGES ? '/svnts-portfolio/' : '/'
 
+// Puts the stylesheet (6 kB) inside the page, so the headline can show without
+// waiting for a second request. Preloading the font or the 3D files was slower:
+// they compete with the text on a slow connection.
+const inlineCss = {
+  name: 'inline-css',
+  enforce: 'post',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html, { bundle }) =>
+      html.replace(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g, (link, href) => {
+        const file = bundle?.[href.slice(base.length)]
+        if (!file) return link
+        return `<style>${file.source.replaceAll('url(./', `url(${base}assets/`)}</style>`
+      }),
+  },
+}
+
 export default defineConfig({
   base,
-  plugins: [react()],
+  plugins: [react(), inlineCss],
   build: {
     rolldownOptions: {
       output: {
