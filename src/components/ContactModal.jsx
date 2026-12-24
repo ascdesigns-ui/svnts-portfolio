@@ -156,14 +156,14 @@ export function ContactModal({ open, onClose }) {
             <div className="contact__row">
               <div className="field">
                 <label htmlFor={uid + 'name'}>
-                  Name <span aria-hidden="true">*</span>
+                  Your name <span aria-hidden="true">*</span>
                 </label>
                 <input {...field('name')} type="text" autoComplete="name" required autoFocus />
                 {err('name')}
               </div>
               <div className="field">
                 <label htmlFor={uid + 'email'}>
-                  Email <span aria-hidden="true">*</span>
+                  Your email <span aria-hidden="true">*</span>
                 </label>
                 <input {...field('email')} type="email" autoComplete="email" inputMode="email" required />
                 {err('email')}

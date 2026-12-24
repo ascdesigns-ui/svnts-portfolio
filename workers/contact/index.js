@@ -7,13 +7,14 @@ import { EmailMessage } from 'cloudflare:email'
 // Secrets: TEAM (addresses, comma separated), CONTACT_TO (Ric's own inbox) and
 // TURNSTILE_SECRET. Every address must be verified in Cloudflare Email Routing.
 
-const FROM = 'contact@svnts.xyz'
+const FROM = 'contact@svnts.xyz' // also the shared inbox, see email() below
 
 // Only these sites may send. The name goes in the subject line, and `to` is the
-// secret that holds the inboxes.
+// secret that holds the inboxes. With `shared`, Reply goes to the visitor and to
+// the shared inbox, so the whole team sees who has answered.
 const SITES = {
-  'https://svnts.xyz': { name: 'SVNTS', to: 'TEAM' },
-  'https://ascdesigns-ui.github.io': { name: 'SVNTS', to: 'TEAM' },
+  'https://svnts.xyz': { name: 'SVNTS', to: 'TEAM', shared: true },
+  'https://ascdesigns-ui.github.io': { name: 'SVNTS', to: 'TEAM', shared: true },
   'https://ric.svnts.xyz': { name: 'Ric portfolio', to: 'CONTACT_TO' },
 }
 
@@ -41,7 +42,7 @@ export function clean(data) {
 
 // Everything a visitor typed is either base64 or checked by clean(), so it
 // can't add headers of its own.
-export function compose(site, v, to) {
+export function compose({ name: site, shared }, v, to) {
   const details = [
     `Name: ${v.name}`,
     `Email: ${v.email}`,
@@ -54,7 +55,7 @@ export function compose(site, v, to) {
   return [
     `From: ${site} contact form <${FROM}>`,
     `To: <${to}>`,
-    `Reply-To: <${v.email}>`,
+    `Reply-To: <${v.email}>${shared ? `, <${FROM}>` : ''}`,
     `Subject: =?utf-8?B?${base64(subject)}?=`,
     `Message-ID: <${crypto.randomUUID()}@svnts.xyz>`,
     `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`,
@@ -107,7 +108,7 @@ async function handle(request, env, site) {
   if (!values) return 400
   try {
     if (!(await isHuman(data['cf-turnstile-response'], request, env))) return 403
-    await toAll(env[site.to], (to) => env.EMAIL.send(new EmailMessage(FROM, to, compose(site.name, values, to))))
+    await toAll(env[site.to], (to) => env.EMAIL.send(new EmailMessage(FROM, to, compose(site, values, to))))
     return 200
   } catch (error) {
     console.error('contact', error)
