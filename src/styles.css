@@ -463,7 +463,6 @@ img {
 }
 
 .hero__copy {
-  position: relative;
   align-self: end;
   max-width: 500px;
   pointer-events: none; /* let the 3D rooms behind the copy stay hoverable */
@@ -476,6 +475,27 @@ img {
   pointer-events: auto;
 }
 
+.hero__intro {
+  position: absolute;
+  top: calc(var(--nav-h) + var(--s5));
+  left: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s4);
+}
+.hero__title {
+  margin: 0;
+  max-width: 13ch;
+  font-size: clamp(30px, 3vw, 44px);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.hero__intro .btn {
+  pointer-events: auto;
+}
 .hero__hint {
   position: absolute;
   left: 50%;
@@ -684,6 +704,14 @@ img {
   font-stretch: 112%;
   font-weight: 700;
   line-height: 1.2;
+}
+.profile__who {
+  align-self: center;
+}
+.profile__role {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
 }
 .profile__bio {
   color: var(--text-muted);
@@ -944,10 +972,19 @@ img {
     /* fade the blueprint out at the top and bottom instead of a hard edge */
     mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
   }
+  .hero__intro {
+    position: static;
+  }
+  .hero__title {
+    max-width: none;
+  }
+  .hero__intro .btn {
+    display: none; /* the header and the status card both open the form here */
+  }
   .hero__copy {
     order: 1;
     align-self: flex-start;
-    max-width: 640px;
+    max-width: min(640px, 100%);
   }
   .profile {
     position: relative;
@@ -971,7 +1008,14 @@ img {
 }
 
 @media (max-width: 560px) {
+  .clock__arrow {
+    display: none;
+  }
+  .clock__status strong {
+    font-size: 15px;
+  }
   .clock__time {
+    flex: none;
     padding-right: var(--s3);
   }
   .clock__status {
@@ -995,14 +1039,12 @@ img {
 
 /* the smallest phones: the clock bar only just fits */
 @media (max-width: 350px) {
-  .clock__arrow {
-    display: none;
-  }
   .clock__time {
     padding-left: var(--s3);
   }
   .clock__status strong {
-    font-size: 15px;
+    line-height: 1.25;
+    white-space: normal;
   }
 }
 
@@ -1414,6 +1456,27 @@ img {
   font-weight: 650;
   letter-spacing: -0.015em;
 }
+.about__note {
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.work__credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin-top: var(--s2);
+}
+.is-left .work__credits {
+  justify-content: flex-end;
+}
+.work__credits a {
+  padding: var(--s1) 0;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .about__heading--center {
   align-items: center;
   text-align: center;
@@ -1530,6 +1593,9 @@ img {
   }
   .is-left {
     text-align: left;
+  }
+  .is-left .work__credits {
+    justify-content: flex-start;
   }
   .is-left .process__text {
     margin-left: 0;

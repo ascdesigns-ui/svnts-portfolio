@@ -1,7 +1,6 @@
 // The six rooms on the floor. Everything about a room lives here:
 // job names, profile details for the room's card, icon and light color.
-// The intros, skills and tools are placeholder
-// until the real team details are in.
+// Names, skills and tools come from each member's own portfolio.
 //
 // Layout: two rows of three rooms, with a corridor running between them.
 //   back row  (z < 0): 01 02 03
@@ -22,11 +21,12 @@ export const ROOMS = [
   {
     id: 'technical-lead',
     number: '01',
+    name: 'Ronnel Suan',
     role: 'Technical Lead',
     blurb: 'Architecture, code reviews and the systems everything else runs on.',
-    skills: ['System design', 'Code review', 'Performance', 'Mentoring', 'API design'],
-    tools: ['TypeScript', 'Go', 'PostgreSQL', 'Redis', 'GitHub Actions'],
-    portfolio: 'https://ascdesigns-ui.github.io/ronnel-suan/',
+    skills: ['Solution architecture', 'Backend and APIs', 'AI and LLM integration', 'Cloud and CI/CD', 'Mentoring'],
+    tools: ['NestJS', 'PostgreSQL', 'LangGraph', 'AWS', 'Docker'],
+    portfolio: 'https://rsu.exe.svnts.xyz/',
     icon: 'Cpu',
     furniture: 'senior',
     position: [col(0), 0, BACK_Z],
@@ -35,11 +35,12 @@ export const ROOMS = [
   {
     id: 'full-stack-engineer-a',
     number: '02',
+    name: 'Kurt Duane Alagar',
     role: 'Full Stack Software Engineer',
     blurb: 'From database schema to the last pixel of the interface.',
-    skills: ['Frontend', 'Backend', 'Data modeling', 'Testing'],
-    tools: ['React', 'Node.js', 'PostgreSQL', 'Prisma', 'Vitest'],
-    portfolio: 'https://kurtduane.dev/',
+    skills: ['Backend', 'Frontend', 'Databases', 'Code review'],
+    tools: ['Laravel', 'NestJS', 'Vue', 'SvelteKit', 'MySQL'],
+    portfolio: 'https://www.kurtduane.dev/',
     icon: 'Layers',
     furniture: 'fullstackA',
     position: [col(1), 0, BACK_Z],
@@ -48,10 +49,11 @@ export const ROOMS = [
   {
     id: 'cloud-engineer',
     number: '03',
+    name: 'Ricardo De Guzman Jr.',
     role: 'Cloud Engineer',
     blurb: 'Infrastructure, pipelines and keeping everything up at 3am.',
-    skills: ['Infrastructure as code', 'CI/CD', 'Monitoring', 'Security', 'Cost control'],
-    tools: ['AWS', 'Terraform', 'Docker', 'Kubernetes', 'Grafana'],
+    skills: ['Cloud migration', 'Infrastructure as code', 'CI/CD', 'Linux administration', 'Security patching'],
+    tools: ['AWS', 'Terraform', 'Docker', 'GitHub Actions', 'Proxmox'],
     portfolio: 'https://ric.svnts.xyz/',
     icon: 'Cloud',
     furniture: 'cloud',
@@ -61,10 +63,11 @@ export const ROOMS = [
   {
     id: 'project-manager',
     number: '04',
+    name: null, // to be added, with their tools: the card shows the role until then
     role: 'Project Manager',
     blurb: 'Plans, priorities and getting the right thing shipped on time.',
     skills: ['Planning', 'Roadmaps', 'Stakeholders', 'Agile delivery', 'Risk'],
-    tools: ['Jira', 'Linear', 'Notion', 'Confluence', 'Figma'],
+    tools: [],
     portfolio: null, // no site yet: the card leaves the button out
     icon: 'SquareKanban',
     furniture: 'pm',
@@ -90,11 +93,12 @@ export const ROOMS = [
   {
     id: 'ui-ux-designer',
     number: '06',
+    name: 'Alyssa Comia',
     role: 'UI/UX Designer',
     blurb: 'Research, flows and interfaces people enjoy using.',
-    skills: ['User research', 'Interaction design', 'Design systems', 'Prototyping', 'Accessibility'],
-    tools: ['Figma', 'FigJam', 'Maze', 'Framer', 'Adobe CC'],
-    portfolio: 'https://ascdesigns-ui.github.io/portfolio/#top',
+    skills: ['Product and interaction design', 'UX research', 'Design systems', 'Prototyping'],
+    tools: ['Figma', 'FigJam', 'Adobe CC', 'Claude'],
+    portfolio: 'https://ascdesigns.svnts.xyz/',
     icon: 'PenTool',
     furniture: 'designer',
     position: [col(2), 0, FRONT_Z],

@@ -14,14 +14,18 @@ npm run deploy   # build and publish to GitHub Pages (force-pushes the gh-pages 
 
 ## Contact form
 
-The form sends a JSON POST to `VITE_CONTACT_ENDPOINT`. Copy `.env.example` to `.env`, fill it in,
-then build. Until it is set, the form tells visitors that the message did not send.
+The form posts to `VITE_CONTACT_ENDPOINT` (`.env.production`): a small Cloudflare Worker in
+`workers/contact` that emails the message to the team and stores nothing. The inbox is a secret on the
+Worker, and `wrangler.jsonc` there shows how to deploy it or change the inbox. `npm run dev` has no
+endpoint, so test messages never reach the inbox.
 
 ## Where things are
 
 - `src/data/rooms.js`: the rooms, people, skills, tools and links
+- `src/data/work.js`: the products on the About page
 - `src/components/`: the normal page parts (cards, contact form, About)
 - `src/scene/`: the 3D building
+- `workers/contact/`: sends the contact form as email
 
 ## Keeping the 3D scene fast
 

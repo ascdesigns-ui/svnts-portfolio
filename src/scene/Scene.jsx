@@ -15,6 +15,8 @@ import { Pacer } from './Pacer'
 
 // Effects load after the building is drawn, so they don't delay it.
 const Effects = lazy(() => import('./Effects'))
+// Phones skip them: a third of the 3D download, for shading too fine to see there.
+const isPhone = window.matchMedia('(max-width: 767px)').matches
 
 const FLOOR_W = ROOM_W * 3 + 2 // 23
 const FLOOR_D = ROOM_D * 2 + CORRIDOR + 2 // 15
@@ -247,7 +249,7 @@ export default function Scene({ hovered, selected, onHover, onSelect, still, abo
 
       {/* soft shading and the focus blur, see Effects.jsx */}
       <Suspense fallback={null}>
-        <Effects room={selectedRoom} still={still} />
+        {!isPhone && <Effects room={selectedRoom} still={still} />}
       </Suspense>
     </Canvas>
 

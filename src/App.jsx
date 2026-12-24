@@ -146,10 +146,17 @@ export default function App() {
           </div>
 
           <div className="hero__copy">
-            {/* Not shown on screen, but screen readers and search engines still need a page title. */}
-            <h1 id="hero-title" className="visually-hidden">
-              SVNTS, a product studio of five specialists
-            </h1>
+            {/* steps aside for the About text and an open room, but stays for screen readers */}
+            <div className={about || selected ? 'visually-hidden' : 'hero__intro'}>
+              <h1 id="hero-title" className="hero__title">
+                <span className="visually-hidden">SVNTS: </span>We design, build and run web products.
+              </h1>
+              {!about && !selected && (
+                <button type="button" className="btn btn--primary" aria-haspopup="dialog" onClick={() => setTalkOpen(true)}>
+                  Start a project
+                </button>
+              )}
+            </div>
             {!about && <StudioClock onTalk={() => setTalkOpen(true)} />}
           </div>
 

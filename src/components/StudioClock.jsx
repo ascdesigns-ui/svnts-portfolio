@@ -28,9 +28,9 @@ export function StudioClock({ onTalk }) {
       <button type="button" className="clock__status" aria-haspopup="dialog" onClick={onTalk}>
         <span className="clock__dot" aria-hidden="true" />
         <span className="clock__label">
-          <strong>Open to work</strong>
+          <strong>Available for projects</strong>
           <br />
-          Taking on new projects
+          Tell us what you need
         </span>
         <ArrowRight className="clock__arrow" size={16} strokeWidth={2} aria-hidden="true" />
       </button>
