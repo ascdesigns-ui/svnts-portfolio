@@ -4,8 +4,8 @@ import { EmailMessage } from 'cloudflare:email'
 // Answers fetch() with JSON, and a plain HTML form with a redirect back to it.
 // It is also the shared inbox: mail to contact@svnts.xyz goes to the whole team.
 //
-// Secrets: TEAM (addresses, comma separated), CONTACT_TO (Ric's own inbox) and
-// TURNSTILE_SECRET. Every address must be verified in Cloudflare Email Routing.
+// Secrets: TEAM (addresses, comma separated), CONTACT_TO (Ric's own inbox),
+// ALYSSA (Alyssa's own inbox) and TURNSTILE_SECRET. Every address must be verified in Cloudflare Email Routing.
 
 const FROM = 'contact@svnts.xyz' // also the shared inbox, see email() below
 
@@ -16,6 +16,7 @@ const SITES = {
   'https://svnts.xyz': { name: 'SVNTS', to: 'TEAM', shared: true },
   'https://ascdesigns-ui.github.io': { name: 'SVNTS', to: 'TEAM', shared: true },
   'https://ric.svnts.xyz': { name: 'Ric portfolio', to: 'CONTACT_TO' },
+  'https://ascdesigns.svnts.xyz': { name: 'ascdesign', to: 'ALYSSA' },
 }
 
 const LIMITS = { name: 100, email: 200, company: 150, topics: 200, message: 5000 }
