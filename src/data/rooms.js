@@ -17,6 +17,9 @@ const col = (i) => (i - 1) * ROOM_W // -7, 0, 7
 const BACK_Z = -(CORRIDOR / 2 + ROOM_D / 2) // -4
 const FRONT_Z = CORRIDOR / 2 + ROOM_D / 2 // 4
 
+// Each member's color: their mascot and the icon on their card.
+export const TEAM = { ronnel: '#4C8DF0', kurt: '#35B87A', ricardo: '#F59E2E', alyssa: '#A97BF5' }
+
 export const ROOMS = [
   {
     id: 'technical-lead',
@@ -29,6 +32,7 @@ export const ROOMS = [
     portfolio: 'https://rsu.exe.svnts.xyz/',
     icon: 'Cpu',
     furniture: 'senior',
+    color: TEAM.ronnel,
     position: [col(0), 0, BACK_Z],
     light: '#DDE3EC',
   },
@@ -43,6 +47,7 @@ export const ROOMS = [
     portfolio: 'https://www.kurtduane.dev/',
     icon: 'Layers',
     furniture: 'fullstackA',
+    color: TEAM.kurt,
     position: [col(1), 0, BACK_Z],
     light: '#DDE3EC',
   },
@@ -57,6 +62,7 @@ export const ROOMS = [
     portfolio: 'https://ric.svnts.xyz/',
     icon: 'Cloud',
     furniture: 'cloud',
+    color: TEAM.ricardo,
     position: [col(2), 0, BACK_Z],
     light: '#DDE3EC',
   },
@@ -65,7 +71,7 @@ export const ROOMS = [
     number: '04',
     name: null, // a shared room, not one person's: the card shows the room's name
     role: 'Planning Room',
-    blurb: 'Where Ronnel and Ricardo plan each project: what to build, in which order, and how.',
+    blurb: 'Where the whole team plans each project: what to build, in which order, and how.',
     skills: ['Scope', 'Architecture', 'Roadmaps', 'Priorities', 'Risk'],
     tools: [],
     portfolio: null, // the card leaves the button out
@@ -101,6 +107,7 @@ export const ROOMS = [
     portfolio: 'https://ascdesigns.svnts.xyz/',
     icon: 'PenTool',
     furniture: 'designer',
+    color: TEAM.alyssa,
     position: [col(2), 0, FRONT_Z],
     light: '#DDE3EC',
   },

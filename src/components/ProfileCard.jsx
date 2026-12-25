@@ -39,7 +39,7 @@ export function ProfileCard({ room, onClose }) {
       aria-labelledby="profile-name"
     >
       <header className="profile__head">
-        <div className="profile__avatar" aria-hidden="true">
+        <div className="profile__avatar" style={{ color: room.color }} aria-hidden="true">
           <Icon size={24} strokeWidth={1.75} />
         </div>
         <div className="profile__who">

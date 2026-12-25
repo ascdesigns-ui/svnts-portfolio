@@ -131,7 +131,7 @@ export function Room({ room, index, hovered, selected, onHover, onSelect, still,
         </ScreenContext.Provider>
         <RoomLights room={room} facing={facing} hovered={hovered} selected={selected} still={still} lamps={lamps} />
         <group userData={MOVES}>
-          <Character kind={room.furniture} selected={selected} still={still} />
+          <Character kind={room.furniture} color={room.color} selected={selected} still={still} />
         </group>
       </group>
 

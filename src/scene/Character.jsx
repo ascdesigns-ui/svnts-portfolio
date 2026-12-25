@@ -25,11 +25,12 @@ import {
   Target,
 } from 'lucide-react'
 import * as THREE from 'three'
+import { TEAM } from '../data/rooms'
 import { roundedBox } from './geometry'
 import { useMarkGeometry } from './LogoMark'
 
 // The SVNTS mascot: the logomark itself, made into a chunky little creature
-// (red body, white eyes) with stubby arms and legs, sitting on a room's chair.
+// (white eyes, the body in its member's color, or brand red) with stubby arms and legs, sitting on a room's chair.
 // Shown in a room only while that room is selected: it hops onto the chair,
 // bobs, sways and waves, with a thought bubble that cycles through icons for
 // its job. One per team room; in the Services room the SVNTS mascot sits
@@ -39,7 +40,7 @@ import { useMarkGeometry } from './LogoMark'
 // own coordinates) and how far it turns to face its monitor or table
 // (0 faces -z, straight at the desk in front of a chair with no rotation).
 // `thinks` is what its thought bubble cycles through. A room can list more
-// than one; `y` is the seat height (chairs are 0.5), `colors` restyles it, and
+// than one; `y` is the seat height (chairs are 0.5), `color` is its body color, and
 // `phase` puts its animation out of step with the others in the room, and
 // `person: true` seats a person instead of the mascot.
 
@@ -47,7 +48,13 @@ export const SEATS = {
   senior: { x: -0.6, z: -0.75, turn: 0, thinks: [Braces, GitBranch, Bug] },
   fullstackA: { x: -1.1, z: -0.7, turn: 0, thinks: [Layers, Database, Server] },
   cloud: { x: 1.8, z: -0.6, turn: 0, thinks: [Cloud, Container, Activity] },
-  pm: { x: 0, z: 0.55, turn: 0, thinks: [SquareKanban, CalendarCheck, ListChecks] },
+  // the whole team around the table, each in their own color
+  pm: [
+    { x: -1, z: -0.95, turn: Math.PI, thinks: [SquareKanban, GitBranch], color: TEAM.ronnel },
+    { x: 1, z: -0.95, turn: Math.PI, thinks: [ListChecks, Layers], color: TEAM.kurt, phase: 1.3 },
+    { x: -1, z: 0.55, turn: 0, thinks: [CalendarCheck, Cloud], color: TEAM.ricardo, phase: 2.6 },
+    { x: 1, z: 0.55, turn: 0, thinks: [Lightbulb, PenTool], color: TEAM.alyssa, phase: 3.9 },
+  ],
   designer: { x: -1.6, z: -0.8, turn: 0.3, thinks: [PenTool, Palette, MousePointer2] }, // monitor a little to its left
   services: [
     // SVNTS on the long sofa, facing into the room
@@ -91,18 +98,17 @@ const MARK_W = 219
 const COLORS = {
   body: '#EE5355',
   face: '#FFFFFF',
-  limb: '#D84A4C',
   shoe: '#2A3242',
 }
 
-export function Character({ kind, selected, still }) {
+export function Character({ kind, color, selected, still }) {
   const seats = SEATS[kind]
   if (!seats) return null
   return [].concat(seats).map((seat, i) =>
     seat.person ? (
       <Person key={i} seat={seat} selected={selected} still={still} />
     ) : (
-      <Mascot key={i} seat={seat} selected={selected} still={still} />
+      <Mascot key={i} seat={seat} color={seat.color ?? color} selected={selected} still={still} />
     )
   )
 }
@@ -225,7 +231,7 @@ function Person({ seat, selected, still }) {
   )
 }
 
-function Mascot({ seat, selected, still }) {
+function Mascot({ seat, color, selected, still }) {
   const geo = useMarkGeometry({ bodyDepth: BODY_DEPTH, glyphDepth: 6, bevel: BEVEL })
   const root = useRef()
   const body = useRef()
@@ -234,16 +240,16 @@ function Mascot({ seat, selected, still }) {
   const k = useRef(0)
 
   const mats = useMemo(() => {
-    const c = { ...COLORS, ...seat.colors }
+    const c = { ...COLORS, ...(color && { body: color }) }
     const m = (color, extra) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...extra })
     return {
       // a little self-light so the mascot stays bright in the dim room
       body: m(c.body, { emissive: c.body, emissiveIntensity: 0.18 }),
       face: m(c.face, { emissive: c.face, emissiveIntensity: 0.35, roughness: 0.4 }),
-      limb: m(c.limb),
+      limb: m(new THREE.Color(c.body).multiplyScalar(0.8)), // a shade darker than the body
       shoe: m(c.shoe, { roughness: 0.7 }),
     }
-  }, [seat.colors])
+  }, [color])
 
   useFrame(({ clock }, dt) => {
     const g = root.current

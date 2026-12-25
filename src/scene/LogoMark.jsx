@@ -14,48 +14,58 @@ const BODY_DEPTH = 22 // in svg units (the mark is about 219 x 168)
 const GLYPH_DEPTH = 4
 
 // Also used for the mascot in the rooms (see Character.jsx), which is much deeper.
+// Parsed once per shape and shared, however many mascots use it.
+const cache = new Map()
+
+function loadMark(bodyDepth, glyphDepth, bevel) {
+  return fetch(SRC)
+    .then((r) => r.text())
+    .then((text) => {
+      const { paths } = new SVGLoader().parse(text)
+      const body = []
+      const glyphs = []
+      const eyes = [] // the two tall white rectangles (same geometry as in glyphs)
+      const bounds = new THREE.Box2()
+      for (const p of paths) {
+        const fill = p.userData?.style?.fill
+        if (!fill || fill === 'none') continue
+        const shapes = SVGLoader.createShapes(p)
+        const isBody = fill.toLowerCase() === '#ee5355'
+        if (isBody) shapes.forEach((s) => s.getPoints().forEach((pt) => bounds.expandByPoint(pt)))
+        const g = new THREE.ExtrudeGeometry(shapes, {
+          depth: isBody ? bodyDepth : glyphDepth,
+          curveSegments: 10,
+          bevelEnabled: true,
+          bevelThickness: (isBody ? 2.4 : 0.6) * bevel,
+          bevelSize: (isBody ? 1.6 : 0.35) * bevel,
+          bevelSegments: 3,
+        })
+        ;(isBody ? body : glyphs).push(g)
+        if (!isBody) {
+          // an eye is a plain upright rectangle: one shape, four corners, taller than wide
+          const pts = shapes.length === 1 && !shapes[0].holes.length ? shapes[0].getPoints() : []
+          const box = new THREE.Box2().setFromPoints(pts)
+          const w = box.max.x - box.min.x
+          const h = box.max.y - box.min.y
+          if (pts.length >= 4 && pts.length <= 5 && h > w * 1.5) eyes.push(g)
+        }
+      }
+      const center = bounds.getCenter(new THREE.Vector2())
+      const height = bounds.max.y - bounds.min.y
+      return { body, glyphs, eyes, center, height }
+    })
+}
+
 export function useMarkGeometry({ bodyDepth = BODY_DEPTH, glyphDepth = GLYPH_DEPTH, bevel = 1 } = {}) {
   const [geo, setGeo] = useState(null)
   useEffect(() => {
     let alive = true
-    fetch(SRC)
-      .then((r) => r.text())
-      .then((text) => {
-        if (!alive) return
-        const { paths } = new SVGLoader().parse(text)
-        const body = []
-        const glyphs = []
-        const eyes = [] // the two tall white rectangles (same geometry as in glyphs)
-        const bounds = new THREE.Box2()
-        for (const p of paths) {
-          const fill = p.userData?.style?.fill
-          if (!fill || fill === 'none') continue
-          const shapes = SVGLoader.createShapes(p)
-          const isBody = fill.toLowerCase() === '#ee5355'
-          if (isBody) shapes.forEach((s) => s.getPoints().forEach((pt) => bounds.expandByPoint(pt)))
-          const g = new THREE.ExtrudeGeometry(shapes, {
-            depth: isBody ? bodyDepth : glyphDepth,
-            curveSegments: 10,
-            bevelEnabled: true,
-            bevelThickness: (isBody ? 2.4 : 0.6) * bevel,
-            bevelSize: (isBody ? 1.6 : 0.35) * bevel,
-            bevelSegments: 3,
-          })
-          ;(isBody ? body : glyphs).push(g)
-          if (!isBody) {
-            // an eye is a plain upright rectangle: one shape, four corners, taller than wide
-            const pts = shapes.length === 1 && !shapes[0].holes.length ? shapes[0].getPoints() : []
-            const box = new THREE.Box2().setFromPoints(pts)
-            const w = box.max.x - box.min.x
-            const h = box.max.y - box.min.y
-            if (pts.length >= 4 && pts.length <= 5 && h > w * 1.5) eyes.push(g)
-          }
-        }
-        const center = bounds.getCenter(new THREE.Vector2())
-        const height = bounds.max.y - bounds.min.y
-        setGeo({ body, glyphs, eyes, center, height })
-      })
-      .catch(() => {})
+    const key = `${bodyDepth}/${glyphDepth}/${bevel}`
+    if (!cache.has(key)) cache.set(key, loadMark(bodyDepth, glyphDepth, bevel))
+    cache
+      .get(key)
+      .then((g) => alive && setGeo(g))
+      .catch(() => cache.delete(key)) // let the next one try again
     return () => {
       alive = false
     }
