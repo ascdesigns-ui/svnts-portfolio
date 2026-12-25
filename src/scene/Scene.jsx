@@ -186,7 +186,7 @@ export default function Scene({ hovered, selected, onHover, onSelect, still, abo
   return (
     <>
     <Canvas
-      shadows
+      shadows="percentage"
       frameloop="demand" // Pacer decides when to draw
       dpr={[1, 1.5]}
       camera={{ fov: 28, position: [20, 23, 25], near: 8, far: 160 }}

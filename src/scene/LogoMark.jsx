@@ -29,7 +29,7 @@ function loadMark(bodyDepth, glyphDepth, bevel) {
       for (const p of paths) {
         const fill = p.userData?.style?.fill
         if (!fill || fill === 'none') continue
-        const shapes = SVGLoader.createShapes(p)
+        const shapes = p.toShapes()
         const isBody = fill.toLowerCase() === '#ee5355'
         if (isBody) shapes.forEach((s) => s.getPoints().forEach((pt) => bounds.expandByPoint(pt)))
         const g = new THREE.ExtrudeGeometry(shapes, {
