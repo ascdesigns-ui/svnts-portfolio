@@ -69,7 +69,7 @@ const THINK_MS = 2400 // how long each thought shows
 
 // A frosted-glass thought bubble over the mascot's head: a rounded cloud with
 // two small dots trailing down to the head, showing one job icon at a time.
-function ThoughtBubble({ icons, still }) {
+function ThoughtBubble({ icons, still, crowded }) {
   const [i, setI] = useState(0)
   useEffect(() => {
     if (still || icons.length < 2) return
@@ -78,7 +78,7 @@ function ThoughtBubble({ icons, still }) {
   }, [icons, still])
   const Icon = icons[i]
   return (
-    <div className="thought" aria-hidden="true">
+    <div className={crowded ? 'thought thought--crowded' : 'thought'} aria-hidden="true">
       <div className="thought__cloud">
         <Icon key={i} className="thought__icon" size={20} strokeWidth={2} />
       </div>
@@ -108,7 +108,7 @@ export function Character({ kind, color, selected, still }) {
     seat.person ? (
       <Person key={i} seat={seat} selected={selected} still={still} />
     ) : (
-      <Mascot key={i} seat={seat} color={seat.color ?? color} selected={selected} still={still} />
+      <Mascot key={i} seat={seat} color={seat.color ?? color} crowded={seats.length > 2} selected={selected} still={still} />
     )
   )
 }
@@ -231,7 +231,7 @@ function Person({ seat, selected, still }) {
   )
 }
 
-function Mascot({ seat, color, selected, still }) {
+function Mascot({ seat, color, crowded, selected, still }) {
   const geo = useMarkGeometry({ bodyDepth: BODY_DEPTH, glyphDepth: 6, bevel: BEVEL })
   const root = useRef()
   const body = useRef()
@@ -297,7 +297,7 @@ function Mascot({ seat, color, selected, still }) {
       {/* thought bubble centred over the top of the head */}
       {selected && (
         <Html position={[0, HEIGHT + 0.8, 0]} center zIndexRange={[40, 30]} style={{ pointerEvents: 'none' }}>
-          <ThoughtBubble icons={seat.thinks} still={still} />
+          <ThoughtBubble icons={seat.thinks} still={still} crowded={crowded} />
         </Html>
       )}
 

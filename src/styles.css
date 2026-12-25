@@ -916,6 +916,12 @@ img {
   width: 6px;
   height: 6px;
 }
+/* on small screens four bubbles would hide the mascots under them */
+@media (max-width: 1023px) {
+  .thought--crowded {
+    display: none;
+  }
+}
 @keyframes thought-in {
   from {
     opacity: 0;
